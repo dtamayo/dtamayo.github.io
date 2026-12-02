@@ -118,6 +118,10 @@
             .rt-row { flex-direction:column; gap:12px; }
             .rt-side { width:100%; }
         }
+        .sv-panel { flex:1 1 0; min-width:0; max-width:560px; text-align:center; }
+        .sv-panel h4 { margin:0 0 4px; height:32px; line-height:32px; white-space:nowrap; }
+        .sv-panel canvas, .sv-bead { display:block; width:100%; }
+        .sv-area { font-variant-numeric:tabular-nums; }
         .rot-stage { display:flex; flex-direction:column; align-items:center; padding:0 16px; margin-bottom:30px; color:#000; font-size:20px; line-height:1.35; }
         .rot-view { display:block; width:min(960px, 100%, calc((100vh - 230px) * 4 / 3)); aspect-ratio:4/3; touch-action:none; }
         .rot-controls { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px 16px; margin:8px 0; }
@@ -225,6 +229,58 @@
                 <p class="lead">
                 Here are some visualizations I've been working on recently experimenting with Claude Code
                 </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <hr class="section-heading-spacer">
+                <div class="clearfix"></div>
+                <h2 class="section-heading">State Space vs. Phase Space</h2>
+                <p class="lead">Each dot is a bead sliding without friction on a wire $y = ax^4$ that spins about its vertical axis. The red beads start evenly spread in state space, but become uneven as the movie plays.<span class="sv-ph" style="display:none"> The blue beads start evenly spread in phase space, and stay that way.</span></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="rt-stage">
+        <div class="rt-row">
+            <div class="sv-panel">
+                <h4>State space $(x, \dot x)$</h4>
+                <canvas id="sv-state"></canvas>
+                <div class="sv-area">Area: <b id="sv-state-area">100%</b> of starting state-space area</div>
+            </div>
+            <div class="sv-panel sv-ph" style="display:none">
+                <h4>Phase space $(x, p)$</h4>
+                <canvas id="sv-phase"></canvas>
+                <div class="sv-area">Area: <b id="sv-phase-area">100%</b> of starting phase-space area</div>
+            </div>
+            <div class="rt-side">
+                <canvas class="sv-bead" id="sv-bead"></canvas>
+                <div class="rt-buttons">
+                    <button type="button" class="btn btn-default" id="sv-play"><i class="fa fa-play"></i> Play</button>
+                    <button type="button" class="btn btn-default" id="sv-reset"><i class="fa fa-undo"></i> Reset</button>
+                </div>
+                <label class="rt-n">Time
+                    <input type="range" id="sv-time" min="0" max="18" step="0.01" value="0">
+                    <span class="rt-time-val" id="sv-time-val">0.0</span>
+                </label>
+                <label class="rt-n">Spin rate $\Omega$
+                    <input type="range" id="sv-om" min="0" max="1" step="0.05" value="0.7">
+                    <span class="rt-time-val" id="sv-om-val">0.70</span>
+                </label>
+                <label class="rt-n">Energy $E$
+                    <input type="range" id="sv-en" min="0.35" max="1.5" step="0.05" value="0.7">
+                    <span class="rt-time-val" id="sv-en-val">0.70</span>
+                </label>
+                <label class="rt-n">Starting spread
+                    <input type="range" id="sv-sp" min="0" max="1" step="0.01" value="0">
+                    <span class="rt-time-val" id="sv-sp-val">0%</span>
+                </label>
+                <label class="rt-check"><input type="checkbox" id="sv-show">Show phase space</label>
+                <div class="wp-hint">At 0%, there is a single bead. At 100%, each set of dots fills the band of energies <i>E</i> &plusmn; 0.3.</div>
+                <div>$p = m(x)\,\dot x$, with $m(x) = m(1 + 16a^2x^6)$: where the wire is steep, the same $p$ means a smaller $\dot x$.</div>
             </div>
         </div>
     </div>
@@ -915,6 +971,360 @@
 
     <!-- Bootstrap Core JavaScript -->
     <script src="js/bootstrap.min.js"></script>
+
+    <!-- State space vs. phase space: a cloud of beads on a wire y = a x^4 spinning about its vertical axis at rate
+         Omega (m = g = 1). H = p^2/(2M) - Omega^2 x^2/2 + a x^4 with M(x) = 1 + 16 a^2 x^6, so area in (x, p) is
+         conserved, while area in (x, xdot) = (x, p/M) is not. Orbits are precomputed so the time slider can scrub;
+         the areas shown are measured from a ring of points bounding the cloud, with points added wherever the
+         flow pulls neighbors apart. -->
+    <script>
+    (function () {
+        var T = 18, NF = 360, DT = T / NF, SPEED = 1.2;      // SPEED: time units per second
+        var ND = 1500, NR0 = 400, NMAX = 16000, GAP = 0.015;  // dots per panel, initial ring size, most points, largest ring gap
+        var A = 0.1, E = 0.7, DE = 0.3, EMAX = 1.5;         // cloud: energies within DE of E. Always E > DE, so all beads cross x = 0
+        var XR = 1, YR = 1;                                  // axis ranges shared by both panels
+        var $ = function (id) { return document.getElementById(id); };
+        var state = $('sv-state'), phase = $('sv-phase'), bead = $('sv-bead');
+        var om = 0.7, sp = 0, nd = 0, A0 = 1, A0S = 1, edge, rq, rp, showPhase = false, t = 0, playing = false, last = null;
+        var W = NF + 1;                                      // point i's orbit is stored in [i W, (i + 1) W)
+        var Q = new Float32Array(NMAX * W), P = new Float32Array(NMAX * W);
+        var qs = new Float64Array(NMAX), ps = new Float64Array(NMAX), vs = new Float64Array(NMAX);
+        var next = new Int32Array(NMAX), U = new Float64Array(NMAX);   // ring: following point, position along the edge
+        var BEAD = 2 * ND, RING = BEAD + 1,                  // dots: ND for the phase panel, ND for the state panel
+             N = 0, NR = 0, ring = new Int32Array(NMAX);
+
+        function mass(x) { return 1 + 16 * A * A * x * x * x * x * x * x; }
+
+        function step(q, p, dt) {                            // one RK4 step, result in (rq, rp)
+            var h = dt / 2, x, q1, q2, q3, q4, p1, p2, p3, p4;
+            q1 = p / mass(q); p1 = force(q, q1);
+            x = q + h * q1; q2 = (p + h * p1) / mass(x); p2 = force(x, q2);
+            x = q + h * q2; q3 = (p + h * p2) / mass(x); p3 = force(x, q3);
+            x = q + dt * q3; q4 = (p + dt * p3) / mass(x); p4 = force(x, q4);
+            rq = q + dt / 6 * (q1 + 2 * q2 + 2 * q3 + q4);
+            rp = p + dt / 6 * (p1 + 2 * p2 + 2 * p3 + p4);
+        }
+
+        function period(e) {                                 // twice the time between passes through x = 0
+            var time = 0, dt = 0.02, i;
+            rq = 0; rp = Math.sqrt(2 * e);
+            do { step(rq, rp, dt); time += dt; } while (rq > 0);
+            for (i = 0; i < 4; i++) { dt = -rq * mass(rq) / rp; step(rq, rp, dt); time += dt; }
+            return 2 * time;
+        }
+
+        function place(e, f, Te) {                           // state a fraction f of a period past x = 0, p > 0
+            var n = Math.ceil(Math.abs(f) * Te / 0.02) || 1, dt = f * Te / n;
+            rq = 0; rp = Math.sqrt(2 * e);
+            for (var i = 0; i < n; i++) step(rq, rp, dt);
+            return [rq, rp];
+        }
+
+        // Start from energies within DE of E and the fraction sp of each orbit centered on x = 0, p > 0. The two panels
+        // show different beads in this same region: one set at uniform density in (x, p), one in (x, xdot).
+        function init() {
+            var et = EMAX + DE, xe = Math.sqrt((om * om / 2 + Math.sqrt(om * om * om * om / 4 + 4 * A * et)) / (2 * A));
+            var pe = 0, i, n = 1000, x, z;
+            for (i = 0; i < n; i++) {
+                x = xe * i / n;
+                pe = Math.max(pe, Math.sqrt(2 * mass(x) * (et + om * om * x * x / 2 - A * x * x * x * x)));
+            }
+            XR = 1.1 * xe; YR = 1.1 * pe;                    // the same at all E, to compare energies
+            orbit(BEAD, 0, Math.sqrt(2 * E));
+            if (sp === 0) { nd = NR = 0; N = RING; return; } // only the single bead
+
+            var e0 = E - DE, e1 = E + DE, T0 = period(e0), T1 = period(e1);
+            edge = function (u) {                            // around the cloud: outer edge, side, inner edge, side
+                var k = Math.min(3, Math.floor(4 * u)), w = 4 * u - k, e;
+                if (k === 0) return place(e1, sp * (w - 0.5), T1);
+                if (k === 2) return place(e0, sp * (0.5 - w), T0);
+                e = k === 1 ? e1 - 2 * DE * w : e0 + 2 * DE * w;
+                return place(e, k === 1 ? sp / 2 : -sp / 2, period(e));
+            };
+
+            fill(0, e0, function () { return 1; });
+            fill(ND, e0, function (x) { return 1 / mass(x); });
+            nd = Math.round(60 + (ND - 60) * sp);
+            buildRing();
+        }
+
+        // Fill dots [base, base + ND) at density in (x, p) proportional to weight(x). Since dx dp = dE dtau, the
+        // cumulative weight along each orbit gives the spacing in time, and its total the weight in energy.
+        function fill(base, e0, weight) {
+            var nb = 64, K = 400, cum = [0], Ts = [], along = [], i, j, k, u, e, c, w, z;
+            for (i = 0; i < nb; i++) {
+                e = e0 + 2 * DE * (i + 0.5) / nb;
+                Ts.push(period(e));
+                place(e, -sp / 2, Ts[i]);
+                c = [0];
+                for (k = 0; k < K; k++) {                    // weight at the middle of each interval
+                    step(rq, rp, sp * Ts[i] / K / 2);
+                    c.push(c[k] + weight(rq));
+                    step(rq, rp, sp * Ts[i] / K / 2);
+                }
+                along.push(c);
+                cum.push(cum[i] + Ts[i] * c[K]);
+            }
+            for (i = 0; i < ND; i++) {                       // evenly spread (R2) sequence
+                u = ((i + 1) * 0.7548776662466927) % 1 * cum[nb];
+                for (j = 0; cum[j + 1] < u;) j++;
+                e = e0 + 2 * DE * (j + (u - cum[j]) / (cum[j + 1] - cum[j])) / nb;
+                c = along[j];
+                w = ((i + 1) * 0.5698402909980532) % 1 * c[K];
+                for (k = 0; c[k + 1] < w;) k++;
+                z = place(e, sp * ((k + (w - c[k]) / (c[k + 1] - c[k])) / K - 0.5), period(e));
+                orbit(base + i, z[0], z[1]);
+            }
+        }
+
+        function addRingPoint(u) {
+            var e = edge(u);
+            U[N] = u;
+            orbit(N, e[0], e[1]);
+            return N++;
+        }
+
+        function apart(a, b) {                               // do ring neighbors a, b ever separate by more than GAP?
+            for (var f = 0; f < W; f++) {
+                if (Math.abs(Q[a * W + f] - Q[b * W + f]) > GAP * XR || Math.abs(P[a * W + f] - P[b * W + f]) > GAP * YR) return true;
+            }
+            return false;
+        }
+
+        function buildRing() {
+            var i, a, b, m, u;
+            N = RING;
+            for (i = 0; i < NR0; i++) addRingPoint(i / NR0);
+            for (i = 0; i < NR0; i++) next[RING + i] = RING + (i + 1) % NR0;
+            // sweep repeatedly so that points are added evenly if NMAX is reached
+            for (var added = true; added && N < NMAX;) {
+                added = false;
+                a = RING;
+                do {
+                    b = next[a];
+                    u = U[b] > U[a] ? (U[a] + U[b]) / 2 : ((U[a] + U[b] + 1) / 2) % 1;
+                    if (N < NMAX && u !== U[a] && u !== U[b] && apart(a, b)) {
+                        m = addRingPoint(u);
+                        next[a] = m; next[m] = b;
+                        added = true;
+                    }
+                    a = b;
+                } while (a !== RING);
+            }
+            NR = 0;
+            a = RING;
+            do { ring[NR++] = a; a = next[a]; } while (a !== RING);
+            for (i = 0; i < N; i++) { qs[i] = Q[i * W]; ps[i] = P[i * W]; vs[i] = ps[i] / mass(qs[i]); }
+            A0 = ringArea(ps);
+            A0S = ringArea(vs);
+        }
+
+        function force(x, v) {                               // pdot, with p^2 M'/(2 M^2) = v^2 M'/2
+            var x3 = x * x * x;
+            return 48 * A * A * x3 * x * x * v * v + om * om * x - 4 * A * x3;
+        }
+
+        function orbit(i, q, p) {                            // integrate, two steps per stored frame
+            var k = i * W;
+            Q[k] = q; P[k] = p;
+            for (var f = 1; f <= NF; f++) {
+                step(q, p, DT / 2);
+                step(rq, rp, DT / 2);
+                q = rq; p = rp;
+                Q[k + f] = q; P[k + f] = p;
+            }
+        }
+
+        function sample() {                                  // interpolate between stored frames
+            var x = t / DT, f = Math.min(NF - 1, Math.floor(x)), w = x - f;
+            for (var i = 0; i < N; i++) {
+                var k = i * W + f;
+                qs[i] = Q[k] + w * (Q[k + 1] - Q[k]);
+                ps[i] = P[k] + w * (P[k + 1] - P[k]);
+                vs[i] = ps[i] / mass(qs[i]);
+            }
+        }
+
+        function ringArea(ys) {                              // shoelace formula
+            var sum = 0;
+            for (var i = 0; i < NR; i++) {
+                var a = ring[i], b = ring[(i + 1) % NR];
+                sum += qs[a] * ys[b] - qs[b] * ys[a];
+            }
+            return Math.abs(sum) / 2;
+        }
+
+        function setup(c, aspect) {
+            var d = window.devicePixelRatio || 1, w = c.clientWidth, h = Math.round(w * aspect);
+            if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) {
+                c.width = Math.round(w * d); c.height = Math.round(h * d);
+                c.style.height = h + 'px';
+            }
+            var g = c.getContext('2d');
+            g.setTransform(d, 0, 0, d, 0, 0);
+            g.clearRect(0, 0, w, h);
+            return { g: g, w: w, h: h };
+        }
+
+        function drawPanel(c, ys, base, color, fill, label) {
+            var v = setup(c, 1), g = v.g, pad = 8, i;
+            var X = function (q) { return pad + (q + XR) / (2 * XR) * (v.w - 2 * pad); };
+            var Y = function (y) { return pad + (YR - y) / (2 * YR) * (v.h - 2 * pad); };
+            g.strokeStyle = '#ccc'; g.lineWidth = 1;
+            g.strokeRect(pad, pad, v.w - 2 * pad, v.h - 2 * pad);
+            g.beginPath();
+            g.moveTo(X(-XR), Y(0)); g.lineTo(X(XR), Y(0));
+            g.moveTo(X(0), Y(-YR)); g.lineTo(X(0), Y(YR));
+            g.stroke();
+            g.fillStyle = '#000'; g.font = 'italic 22px serif';
+            g.textAlign = 'right'; g.fillText('x', X(XR) - 8, Y(0) - 8);
+            g.textAlign = 'left'; g.fillText(label, X(0) + 8, Y(YR) + 24);
+            if (sp === 0) {
+                g.fillStyle = color;
+                g.beginPath(); g.arc(X(qs[BEAD]), Y(ys[BEAD]), 5, 0, 2 * Math.PI); g.fill();
+                return;
+            }
+            g.beginPath();
+            for (i = 0; i < NR; i++) g.lineTo(X(qs[ring[i]]), Y(ys[ring[i]]));
+            g.closePath();
+            g.fillStyle = fill; g.fill();
+            g.beginPath();                                   // a full band closes on itself: leave out the seam
+            for (i = 0; i < NR; i++) {
+                var a = ring[i], b = ring[(i + 1) % NR], k = Math.floor(4 * U[a]);
+                if (sp === 1 && k % 2 === 1) continue;
+                g.moveTo(X(qs[a]), Y(ys[a])); g.lineTo(X(qs[b]), Y(ys[b]));
+            }
+            g.strokeStyle = color; g.lineWidth = 1; g.stroke();
+            g.fillStyle = color;
+            for (i = base; i < base + nd; i++) g.fillRect(X(qs[i]) - 1, Y(ys[i]) - 1, 2, 2);
+        }
+
+        function drawWire() {                                // oblique view of the wire, spinning counterclockwise from above
+            var v = setup(bead, 1), g = v.g, yt = A * XR * XR * XR * XR, i;
+            var u = Math.min((v.w - 50) / (2.2 * XR), (v.h - 85) / (yt + 0.6 * XR));
+            var c = Math.cos(om * t), d = -0.25 * Math.sin(om * t);
+            var x0 = v.w / 2, y0 = v.h - 12 - 0.3 * XR * u, ax = 1.1 * XR;
+            var X = function (x) { return x0 + u * x * c; };
+            var Y = function (x, y) { return y0 - u * (y - x * d); };
+            var wy = function (x) { return A * x * x * x * x; };
+
+            // axes: y is fixed, x turns with the wire
+            g.strokeStyle = '#999'; g.lineWidth = 1.5; g.setLineDash([5, 5]);
+            g.beginPath();
+            g.moveTo(x0, y0); g.lineTo(x0, 12);
+            g.moveTo(X(-ax), Y(-ax, 0)); g.lineTo(X(ax), Y(ax, 0));
+            g.stroke();
+            g.setLineDash([]);
+            g.fillStyle = '#000'; g.font = 'italic 18px serif'; g.textAlign = 'center';
+            g.fillText('x', X(ax) + (c < 0 ? -10 : 10), Y(ax, 0) + 5);
+            g.textAlign = 'left';
+            g.fillText('y', x0 + 8, 16);
+
+            if (om > 0) {                                    // rotation arrow: the near side moves left to right
+                var ry = 36, rw = 26, rh = 8, e = 0.15 * Math.PI;
+                g.strokeStyle = g.fillStyle = '#d62728'; g.lineWidth = 2;
+                g.beginPath(); g.ellipse(x0, ry, rw, rh, 0, 1.3 * Math.PI, e, true); g.stroke();
+                var tx = x0 + rw * Math.cos(e), ty = ry + rh * Math.sin(e);
+                var an = Math.atan2(-rh * Math.cos(e), rw * Math.sin(e));  // direction of travel there
+                g.save(); g.translate(tx, ty); g.rotate(an);
+                g.beginPath(); g.moveTo(9, 0); g.lineTo(-3, -5); g.lineTo(-3, 5); g.fill();
+                g.restore();
+                g.font = '20px serif';
+                g.fillText('Ω', x0 + rw + 10, ry + 7);
+            }
+
+            g.strokeStyle = '#555'; g.lineWidth = 2.5;
+            g.beginPath();
+            for (i = -60; i <= 60; i++) g.lineTo(X(XR * i / 60), Y(XR * i / 60, wy(XR * i / 60)));
+            g.stroke();
+
+            // a sample of the dots in the plots shown, in their colors, or just the single bead
+            var nb = sp === 0 ? 1 : 2 * Math.round(2 + 23 * sp);
+            g.lineWidth = 1;
+            for (i = 0; i < nb; i++) {
+                var red = i % 2 === 1;
+                if (sp > 0 && !red && !showPhase) continue;
+                var k = sp === 0 ? BEAD : (i >> 1) + (red ? ND : 0), x = qs[k];
+                g.fillStyle = sp === 0 ? '#000' : red ? 'rgba(214,39,40,0.3)' : 'rgba(31,119,180,0.3)';
+                g.strokeStyle = sp === 0 ? '#000' : red ? 'rgba(130,20,20,0.6)' : 'rgba(15,60,100,0.6)';
+                g.beginPath(); g.arc(X(x), Y(x, wy(x)), 8, 0, 2 * Math.PI); g.fill(); g.stroke();
+            }
+        }
+
+        function draw() {
+            sample();
+            drawPanel(state, vs, ND, '#d62728', 'rgba(214,39,40,0.2)', 'ẋ');
+            if (showPhase) drawPanel(phase, ps, 0, '#1f77b4', 'rgba(31,119,180,0.2)', 'p');
+            drawWire();
+            ['state', 'phase'].forEach(function (n) {        // a single bead has no area
+                var el = $('sv-' + n + '-area');
+                el.parentNode.style.visibility = sp === 0 ? 'hidden' : 'visible';
+                if (sp > 0) el.textContent = (100 * (n === 'state' ? ringArea(vs) / A0S : ringArea(ps) / A0)).toFixed(0) + '%';
+            });
+            $('sv-time').value = t;
+            $('sv-time-val').textContent = t.toFixed(1);
+        }
+
+        function setPlaying(on) {
+            playing = on;
+            $('sv-play').innerHTML = on ? '<i class="fa fa-pause"></i> Pause' : '<i class="fa fa-play"></i> Play';
+            last = null;
+            if (on) requestAnimationFrame(tick);
+        }
+
+        function tick(now) {
+            if (!playing) return;
+            if (last !== null) t = Math.min(T, t + SPEED * Math.min(0.1, (now - last) / 1000));
+            last = now;
+            draw();
+            if (t >= T) setPlaying(false);
+            else requestAnimationFrame(tick);
+        }
+
+        $('sv-play').addEventListener('click', function () {
+            if (!playing && t >= T) t = 0;
+            setPlaying(!playing);
+        });
+        $('sv-reset').addEventListener('click', function () { t = 0; setPlaying(false); draw(); });
+        $('sv-time').addEventListener('input', function () { t = +this.value; setPlaying(false); draw(); });
+        $('sv-om').addEventListener('input', function () {
+            om = +this.value;
+            $('sv-om-val').textContent = om.toFixed(2);
+            init();
+            draw();
+        });
+        $('sv-show').addEventListener('change', function () {
+            showPhase = this.checked;
+            var els = document.querySelectorAll('.sv-ph');
+            for (var i = 0; i < els.length; i++) els[i].style.display = showPhase ? '' : 'none';
+            draw();
+        });
+        $('sv-en').addEventListener('input', function () {   // back to the start, to show the new distribution
+            E = +this.value;
+            $('sv-en-val').textContent = E.toFixed(2);
+            t = 0;
+            setPlaying(false);
+            init();
+            draw();
+        });
+        $('sv-sp').addEventListener('input', function () {
+            sp = +this.value;
+            $('sv-sp-val').textContent = Math.round(100 * sp) + '%';
+            t = 0;
+            setPlaying(false);
+            init();
+            draw();
+        });
+        window.addEventListener('resize', draw);
+
+        $('sv-om').value = om;
+        $('sv-en').value = E;
+        $('sv-show').checked = false;
+        $('sv-sp').value = sp;
+        init();
+        draw();
+    })();
+    </script>
 
     <!-- Wave plates: two waves travelling along z, E_y (blue) polarized along y starting at the plate z = ZB, and
          E_x (orange) polarized along x starting dz = (phi / 2 pi) lambda earlier, so past the plate E_x leads E_y
