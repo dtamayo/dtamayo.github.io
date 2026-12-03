@@ -238,6 +238,61 @@
             <div class="col-lg-12">
                 <hr class="section-heading-spacer">
                 <div class="clearfix"></div>
+                <h2 class="section-heading">Multiple Slit Diffraction</h2>
+                <p class="lead">Drag the red handle along the screen to trace out the probability of a photon landing at each angle $\theta$.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="rt-stage">
+        <div class="rt-row" style="max-width:none">
+            <div class="rt-wave" id="ms-scroll" style="overflow:scroll; overscroll-behavior-x:contain; position:relative">
+                <div id="ms-space">
+                    <canvas id="ms-view" tabindex="0" role="slider" aria-label="Position on the screen" aria-valuemin="-0.7" aria-valuemax="0.7" style="display:block; position:sticky; top:0; left:0; outline:none"></canvas>
+                </div>
+            </div>
+            <div class="rt-side">
+                <label class="rt-n">Number of slits
+                    <input type="number" class="form-control input-sm" id="ms-n" min="2" max="5000" step="1" value="2" style="width:5em">
+                </label>
+                <label class="rt-n">Slit spacing <i>d</i>
+                    <input type="number" class="form-control input-sm" id="ms-d" min="2" max="100" step="any" value="50" style="width:5em">
+                    <span>&mu;m</span>
+                </label>
+                <label class="rt-n">Wavelength &lambda;
+                    <input type="number" class="form-control input-sm" id="ms-lam" min="300" max="2000" step="any" value="650" style="width:5em">
+                    <span>nm</span>
+                </label>
+                <label class="rt-n">Distance to screen
+                    <input type="number" class="form-control input-sm" id="ms-dist" min="0.1" max="1000" step="any" value="10" style="width:5em">
+                    <span>m</span>
+                </label>
+                <label class="rt-n">Scale
+                    <input type="range" id="ms-zoom" min="0" max="1" step="0.005" value="1">
+                    <span class="rt-time-val" id="ms-zoom-val" style="min-width:4.5em"></span>
+                </label>
+                <label class="rt-check"><input type="checkbox" id="ms-pic" checked>Interference Pattern</label>
+                <label class="rt-check"><input type="checkbox" id="ms-theta">Show <i>&theta;</i> on axis</label>
+                <label class="rt-check" id="ms-path-row"><input type="checkbox" id="ms-path">Show path length difference on axis</label>
+                <label class="rt-check"><input type="checkbox" id="ms-phasor">Phasor Diagram</label>
+                <div class="rt-buttons">
+                    <button type="button" class="btn btn-default" id="ms-play"><i class="fa fa-play"></i> Play</button>
+                    <button type="button" class="btn btn-default" id="ms-reset"><i class="fa fa-undo"></i> Reset</button>
+                </div>
+                <div style="font-variant-numeric:tabular-nums"><i>&theta;</i> = <b id="ms-th-val"></b></div>
+                <div style="font-variant-numeric:tabular-nums">Probability: <b><span id="ms-p-val"></span> <i>r</i>&sup2;</b></div>
+                <div style="font-variant-numeric:tabular-nums">Position on screen: <b id="ms-x-val"></b></div>
+                <div class="wp-hint" id="ms-near" style="display:none; color:#b00">The slits span too wide an area for a screen this close. The curve assumes a screen very far away, so the real pattern would be blurrier.</div>
+                <div class="wp-hint">The scale is how much the slits are enlarged. Above 1, they are also drawn closer to the screen, so angles in the main drawing are exaggerated. Slide the scale down to 1 to see everything to scale, then scroll down to the slits. Angles in the zoomed-in box are always to scale. Scroll sideways for larger angles.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <hr class="section-heading-spacer">
+                <div class="clearfix"></div>
                 <h2 class="section-heading">State Space vs. Phase Space</h2>
                 <p class="lead">Each dot is a bead sliding without friction on a wire $y = ax^4$ that spins about its vertical axis. The red beads start evenly spread in state space, but become uneven as the movie plays.<span class="sv-ph" style="display:none"> The blue beads start evenly spread in phase space, and stay that way.</span></p>
             </div>
@@ -971,6 +1026,558 @@
 
     <!-- Bootstrap Core JavaScript -->
     <script src="js/bootstrap.min.js"></script>
+
+    <!-- Multiple slit diffraction: N very narrow slits a distance D wavelengths apart (d microns), with the screen DIST wavelengths
+         away (far enough for parallel rays), so P(theta) = r^2 [sin(N phi/2) / sin(phi/2)]^2 with phi = 2 pi D sin(theta).
+         The user drags a handle along the screen, which traces out P above it. The screen is much wider than the view,
+         which starts at small theta, where the peaks look evenly spaced; their spacing grows as 1/cos^3(theta).
+         The scale slider goes from a drawing with the slits enlarged and close enough to fit in view, down to one that's
+         to scale. Once the slits can't be told apart, a box shows them enlarged, with the angles to the selected point from
+         the two outermost slits and the center. The canvas stays put inside a scrolling box and draws whichever part is in
+         view. -->
+    <script>
+    (function () {
+        var TVIEW, TAN, THMAX;                              // tan(theta) at the sides of the initial view and at the screen's ends; its angle
+        var SCREENS = 6;                                    // least distance to the slits at scale 1, in heights of the view
+        var NS = 1280000, ST;                               // the curve is drawn from the highest and lowest of every ST points;
+                                           // screen points are numbered 0..NS from left to right
+        var RAY = '#d62728', PHASOR = '#333', TOTAL = '#00b4e6';           // total phasor and traced curve
+        var box = document.getElementById('ms-scroll'), space = document.getElementById('ms-space');
+        var cv = document.getElementById('ms-view'), ctx = cv.getContext('2d');
+        var nIn = document.getElementById('ms-n'), dIn = document.getElementById('ms-d');
+        var lamIn = document.getElementById('ms-lam'), distIn = document.getElementById('ms-dist'), lam, dist, d, DIST;   // nm, m, microns
+        var xVal = document.getElementById('ms-x-val'), near = document.getElementById('ms-near');
+        var zIn = document.getElementById('ms-zoom'), zVal = document.getElementById('ms-zoom-val');
+        var thIn = document.getElementById('ms-theta'), picIn = document.getElementById('ms-pic'), phIn = document.getElementById('ms-phasor');
+        var pathIn = document.getElementById('ms-path'), pathRow = document.getElementById('ms-path-row');
+        var thVal = document.getElementById('ms-th-val'), pVal = document.getElementById('ms-p-val');
+        var N, D, P = new Float64Array(NS + 1), seen = new Uint8Array(NS + 1), cur = NS / 2, drag = false;
+        var W, H, VW, VH, vhalf, cx, half, top, ys, yb, fs; // layout, in CSS pixels
+        var L, Ld, bh, boxed, spread, pxTrue;               // distance to slits to scale and as drawn; height of the zoomed-in box, and whether it's
+                                                            // shown; width of the slits as drawn; pixels per micron to scale
+        var AX = 64;                                        // height of the strip for the axis between the curve and the screen
+
+        function theta(i) { return Math.atan((2 * i / NS - 1) * TAN); }
+        function prob(th) {
+            var a = Math.PI * D * Math.sin(th), s = Math.sin(a);
+            if (Math.abs(s) < 1e-9) return 1;               // principal maximum (0/0)
+            var r = Math.sin(N * a) / (N * s);
+            return r * r;
+        }
+        function xOf(i) { return cx + (2 * i / NS - 1) * half; }
+        function yOf(p) { return ys - AX - p * (ys - AX - top); }
+        function maxIdx(m) { return clampIdx((Math.tan(Math.asin(m / D)) / TAN + 1) * NS / 2); }    // point nearest maximum m
+        function clampIdx(i) { return Math.max(0, Math.min(NS, Math.round(i))); }
+
+        function clearTrace() { seen.fill(0); seen[cur] = 1; }
+        function setup() {
+            var n = Math.round(+nIn.value), d1 = +dIn.value, l = +lamIn.value, z = +distIn.value;
+            if (!(n >= 2 && n <= 5000 && d1 >= 2 && d1 <= 100 && l >= 300 && l <= 2000 && z >= 0.1 && z <= 1000)) return;   // still typing, or out of range
+            var changed = n !== N || d1 !== d || l !== lam;             // the distance doesn't affect P(theta)
+            N = n; d = d1; lam = l; dist = z;
+            D = d * 1000 / lam;
+            DIST = dist / (lam * 1e-9);
+            pathRow.style.display = N === 2 ? '' : 'none';
+            // Make the initial view wide enough for 3 maxima (sin theta = m / D) on each side, or as many as there are
+            var m = Math.min(3, Math.floor(0.995 * D)), sm = m ? m / D : 0.6;
+            TVIEW = 1.15 * sm / Math.sqrt(1 - sm * sm);
+            TAN = Math.max(Math.tan(0.7), TVIEW);
+            THMAX = Math.atan(TAN);
+            ST = Math.max(10, Math.round(NS * TVIEW / TAN / 1400));
+            cv.setAttribute('aria-valuemin', -THMAX.toFixed(4));
+            cv.setAttribute('aria-valuemax', THMAX.toFixed(4));
+            if (changed) {
+                for (var i = 0; i <= NS; i++) P[i] = prob(theta(i));
+                // Maxima can be narrower than the spacing between points, so set the point nearest each one
+                for (var q = Math.floor(D * Math.sin(THMAX)), k = -q; k <= q; k++) {
+                    P[maxIdx(k)] = 1;
+                }
+            }
+            setZoom();
+            if (changed) restart();
+        }
+        function tidy(el, old, round) {                     // when done typing, show a value that's in range
+            var v = el.value === '' || isNaN(+el.value) ? old : Math.max(+el.min, Math.min(+el.max, +el.value));
+            el.value = round ? Math.round(v) : v;
+        }
+        function center() {                                 // on the slits if the handle fits in view, otherwise on the handle
+            box.scrollLeft = (Math.abs(xOf(cur) - cx) < VW / 2 - 70 ? cx : xOf(cur)) - VW / 2;
+        }
+        // Movie: moves steadily to the right, stopping at the right side of the initial view (or the end of the screen if
+        // it's already past that). The whole initial view takes 2 * SECS seconds
+        var SECS = 24, playing = false, pos0 = 0, last = null, playBtn = document.getElementById('ms-play');
+        function setPlaying(on) {
+            playing = on; last = null;
+            playBtn.innerHTML = on ? '<i class="fa fa-pause"></i> Pause' : '<i class="fa fa-play"></i> Play';
+        }
+        function frame(t) {
+            if (!playing) return;
+            var stop = Math.round((TVIEW / TAN + 1) * NS / 2);
+            if (cur >= stop) stop = NS;
+            if (last !== null) pos0 += Math.min(0.1, (t - last) / 1000) / SECS * TVIEW / TAN * NS / 2;
+            last = t;
+            var to = Math.min(stop, Math.floor(pos0));
+            if (to !== cur) {
+                slideTo(to);
+                var vx = xOf(cur) - box.scrollLeft;
+                if (vx < EDGE || vx > VW - EDGE) center();
+            }
+            if (cur >= stop) setPlaying(false); else requestAnimationFrame(frame);
+        }
+        playBtn.addEventListener('click', function () {
+            if (playing) { setPlaying(false); return; }
+            if (cur === NS || cur === Math.round((TVIEW / TAN + 1) * NS / 2)) restart();    // it was at the end
+            pos0 = cur;
+            setPlaying(true);
+            requestAnimationFrame(frame);
+        });
+        function restart() {                                // back to theta = 0 with nothing traced
+            setPlaying(false);
+            drag = false;
+            cur = NS / 2;
+            clearTrace();
+            if (W) center();
+            draw();
+        }
+        function slideTo(i) {                               // trace every point between the old and new positions
+            for (var k = Math.min(i, cur); k <= Math.max(i, cur); k++) seen[k] = 1;
+            cur = i;
+            draw();
+        }
+        function jumpTo(i) { cur = i; seen[i] = 1; draw(); }
+
+        function line(x1, y1, x2, y2, color, width, dash) {
+            ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []);
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+            ctx.setLineDash([]);
+        }
+        function text(s, x, y, size, color, align, style) {
+            ctx.font = (style || '') + ' ' + size + 'px Lato, "Helvetica Neue", Helvetica, Arial, sans-serif';
+            ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'middle';
+            ctx.fillText(s, x, y);
+        }
+
+        function setZoom() {                                // 0: to scale. 1: slits enlarged, and everything fits in view
+            // Waves from the ends of the array are out of step with the far-field formula by w^2 / (8 DIST) wavelengths
+            near.style.display = Math.pow((N - 1) * D, 2) / (8 * DIST) > 0.1 ? '' : 'none';
+            if (!VW) return;
+            // Going down to scale 1 also magnifies the screen, if needed for a drawing to scale to be SCREENS views tall
+            var z = +zIn.value, L1 = vhalf / TVIEW, L0 = Math.max(L1, SCREENS * VH);
+            L = L0 * Math.pow(L1 / L0, z);
+            half = L * TAN;
+            W = Math.ceil(2 * half + 104); cx = W / 2;
+            space.style.width = W + 'px';
+            pxTrue = L / dist * 1e-6;
+            var one = (N - 1) * d * pxTrue, full = (N - 1) * d * L1 / dist * 1e-6, wide = Math.min(0.9 * vhalf, Math.max(0.21 * vhalf, 14 * (N - 1)));
+            var scale = Math.pow(Math.max(1, wide / full), z), gapPx = wide / (N - 1);
+            spread = one * scale;
+            boxed = spread / (N - 1) < Math.min(3, 0.5 * gapPx);
+            Ld = L0 * Math.pow(Math.max(100, VH - ys - 88) / L0, z);
+            yb = ys + Ld;
+            H = Math.max(VH, Math.floor(yb + (boxed ? 34 + bh + 8 : 88)));
+            space.style.height = H + 'px';
+            zVal.textContent = scale < 1.005 ? '1' : Number(scale.toPrecision(2)).toLocaleString('en-US');
+            draw();
+        }
+
+        function arrows(x1, y1, x2, y2) {                   // double-headed arrow
+            var a = Math.atan2(y2 - y1, x2 - x1);
+            line(x1, y1, x2, y2, '#333', 1.5);
+            [[x1, y1, a], [x2, y2, a + Math.PI]].forEach(function (e) {
+                ctx.fillStyle = '#333';
+                ctx.beginPath(); ctx.moveTo(e[0], e[1]);
+                ctx.lineTo(e[0] + 8 * Math.cos(e[2] - 0.4), e[1] + 8 * Math.sin(e[2] - 0.4));
+                ctx.lineTo(e[0] + 8 * Math.cos(e[2] + 0.4), e[1] + 8 * Math.sin(e[2] + 0.4));
+                ctx.fill();
+            });
+        }
+
+        function curve(i, j) {                              // add points i to j - 1 to the path
+            ctx.lineTo(xOf(i), yOf(P[i]));
+            for (var k = i, e; k < j; k = e) {
+                e = Math.min(j, (Math.floor(k / ST) + 1) * ST);
+                for (var lo = k, hi = k, q = k + 1; q < e; q++) {
+                    if (P[q] < P[lo]) lo = q;
+                    if (P[q] > P[hi]) hi = q;
+                }
+                ctx.lineTo(xOf(Math.min(lo, hi)), yOf(P[Math.min(lo, hi)]));
+                ctx.lineTo(xOf(Math.max(lo, hi)), yOf(P[Math.max(lo, hi)]));
+            }
+            ctx.lineTo(xOf(j - 1), yOf(P[j - 1]));
+        }
+
+        // Barrier with N gaps, at px pixels per micron. If they're too close together to tell apart, a gray strip, or a
+        // single tiny opening
+        function barrier(yt, xl, xr, px) {
+            var dx = d * px, gap = Math.min(6, 0.35 * dx), x0 = cx - (N - 1) * dx / 2, left = xl;
+            ctx.fillStyle = '#333';
+            if (dx < 2.5) {
+                var span = Math.max(1, (N - 1) * dx);
+                ctx.fillRect(xl, yt, cx - span / 2 - xl, 8);
+                ctx.fillRect(cx + span / 2, yt, xr - cx - span / 2, 8);
+                if (span > 4) { ctx.fillStyle = '#aaa'; ctx.fillRect(cx - span / 2, yt, span, 8); }
+            } else for (var k = 0; k <= N; k++) {
+                var right = k < N ? x0 + k * dx - gap / 2 : xr;
+                ctx.fillRect(left, yt, right - left, 8);
+                left = right + gap;
+            }
+        }
+
+        // Phasors head to tail, the first straight up and each later one turned by k times the path length difference.
+        // The scale is fixed, with room for the sum at any angle
+        function phasor(x1, y1, x2, y2, color, width) {
+            var len = Math.hypot(x2 - x1, y2 - y1), a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(5 * width, 0.4 * len);
+            if (len < 4) { line(x1, y1, x2, y2, color, width); return; }
+            line(x1, y1, x2 - 0.8 * h * Math.cos(a), y2 - 0.8 * h * Math.sin(a), color, width);
+            ctx.fillStyle = color;
+            ctx.beginPath(); ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42));
+            ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42));
+            ctx.fill();
+        }
+        var reachN = 0, side, down;                         // farthest the chain gets sideways and below its start, over N r
+        function reach() {
+            var n = Math.min(N, 60), i, k;                  // hardly changes past this
+            side = 0.3; down = 0;
+            for (i = 0; i <= 360; i++) for (var k = 0, px = 0, py = 0; k < n; k++) {
+                px += Math.sin(k * i * Math.PI / 360) / n; py += Math.cos(k * i * Math.PI / 360) / n;
+                side = Math.max(side, Math.abs(px)); down = Math.max(down, -py);
+            }
+            reachN = N;
+        }
+        function phasors(real, sx, right) {
+            if (reachN !== N) reach();
+            var w = Math.min(440, right - sx - 12), most = Math.min(Ld - 24, VH - ys - 24);
+            if (w < 90 || most < 120) return;               // no room
+            var x0 = sx + 8, y0 = ys + 12, fl = Math.min(fs * 0.9, w / 13);
+            var u = Math.min((w - 20) / (2 * side), (most - 82) / (1 + down)), r = u / N, hgt = u * (1 + down) + 82;
+            var ox = x0 + w / 2, oy = y0 + 36 + u, del = 2 * Math.PI * D * Math.sin(real), turn, m = Math.round(D * Math.sin(real));
+            if (Math.abs(m) <= D * Math.sin(THMAX) && cur === maxIdx(m)) del = 2 * Math.PI * m;    // exactly at a maximum
+            turn = del % (2 * Math.PI);
+            ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(x0, y0, w, hgt);
+            ctx.strokeStyle = '#bbb'; ctx.lineWidth = 1; ctx.strokeRect(x0, y0, w, hgt);
+            text('Total', x0 + w - 10, y0 + 16, fl, TOTAL, 'right');
+            var px = ox, py = oy, pts = [[ox, oy]], k;
+            for (k = 0; k < N; k++) {
+                px -= r * Math.sin(k * del); py -= r * Math.cos(k * del);
+                pts.push([px, py]);
+            }
+            phasor(ox, oy, px, py, TOTAL, 5);
+            if (r >= 30) {                                  // angle between the first two
+                line(ox, oy - r, ox, oy - 1.5 * r, '#999', 1, [3, 3]);
+                ctx.beginPath();
+                ctx.arc(ox, oy - r, 0.3 * r, -Math.PI / 2 - Math.max(0, turn), -Math.PI / 2 - Math.min(0, turn));
+                ctx.strokeStyle = '#000'; ctx.lineWidth = 1.2; ctx.stroke();
+                // Label outside the middle of the arc, or across the dashed line if the angle's too narrow. Kept off the first phasor
+                var sgn = turn < 0 ? -1 : 1, la = Math.abs(turn) < 0.8 ? -0.6 * sgn : sgn * Math.min(Math.abs(turn) / 2, 2.1), lr = 0.3 * r + 1.2 * fl;
+                if (Math.abs(turn) > 0.02) text('\u0394\u03c6', ox - lr * Math.sin(la), oy - r - lr * Math.cos(la), fl, '#000', 'center');
+            }
+            if (r >= 4) for (k = 0; k < N; k++) phasor(pts[k][0], pts[k][1], pts[k + 1][0], pts[k + 1][1], PHASOR, 2);
+            else {
+                ctx.beginPath();
+                pts.forEach(function (p) { ctx.lineTo(p[0], p[1]); });
+                ctx.strokeStyle = PHASOR; ctx.lineWidth = 2; ctx.stroke();
+            }
+            ctx.beginPath(); ctx.arc(ox, oy, 3, 0, 2 * Math.PI); ctx.fillStyle = '#000'; ctx.fill();
+            var cyc = (del / Math.PI).toFixed(N > 5 ? 3 : 2).replace(/^-(0\.0+)$/, '$1').replace('-', '\u2212');
+            text('\u0394\u03c6 = k\u0394d = ' + cyc + '\u03c0', ox, y0 + hgt - 18, fl, '#000', 'center');
+        }
+
+        function dLabel() {                                 // slit spacing in meters, in scientific notation
+            var p = (d * 1e-6).toExponential(3).split('e'), sup = '\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079';
+            return 'd = ' + Number(p[0]) + ' \u00d7 10\u207b' + sup[-p[1]] + ' m';
+        }
+        // Arrow at height y marking the spacing dx between the slit at x and the next one, with lines down from y0
+        function spacing(x, dx, y0, y, size) {
+            if (dx >= 12) {
+                line(x, y0, x, y + 6, '#777', 1, [2, 2]);
+                line(x + dx, y0, x + dx, y + 6, '#777', 1, [2, 2]);
+                if (dx >= 18) arrows(x, y, x + dx, y); else line(x, y, x + dx, y, '#333', 1.5);
+            }
+            text(dLabel(), dx >= 12 ? x + dx / 2 : cx, y + 4 + size, size, '#333', 'center');
+        }
+
+        // Box with the slits enlarged to fill it. The angle from each place is exact, and drawn to scale
+        function zoomBox(real) {
+            var bt = yb + 34, sy = bt + bh - 46, far = vhalf / 2, px = vhalf / ((N - 1) * d), k;
+            var xp = dist * Math.tan(real), fl = Math.min(fs * 0.95, vhalf / 16), names = ['\u03b8\u2081', '\u03b8', '\u03b8\u2082'];
+            line(cx - spread / 2 - 1, yb + 8, cx - vhalf, bt, '#999', 1);
+            line(cx + spread / 2 + 1, yb + 8, cx + vhalf, bt, '#999', 1);
+            line(cx, yb + 8, cx, bt, '#888', 1.5, [6, 5]);
+            ctx.strokeStyle = '#999'; ctx.lineWidth = 1; ctx.strokeRect(cx - vhalf, bt, 2 * vhalf, bh);
+            ctx.save();
+            ctx.beginPath(); ctx.rect(cx - vhalf, bt, 2 * vhalf, bh); ctx.clip();
+            for (k = -1; k <= 1; k++) {
+                var bx = cx + k * far, thk = Math.atan((xp - k * (N - 1) * d * 1e-6 / 2) / dist);
+                var len = 3 * vhalf + bh, ra = 0.36 * bh;
+                line(bx, sy, bx, bt, '#888', 1.5, [6, 5]);
+                line(bx, sy, bx + len * Math.sin(thk), sy - len * Math.cos(thk), k ? RAY : 'rgba(214,39,40,0.45)', k ? 2.5 : 2);
+                if (k) line(bx, bt + bh, bx, sy, RAY, 2.5);             // laser coming in
+                if (Math.abs(thk) * ra > 2) {
+                    ctx.beginPath();
+                    ctx.arc(bx, sy, ra, -Math.PI / 2 + Math.min(0, thk), -Math.PI / 2 + Math.max(0, thk));
+                    ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.stroke();
+                }
+                var val = thk.toFixed(6).replace(/^-(0\.0+)$/, '$1').replace('-', '\u2212');
+                text(names[k + 1] + ' = ' + val, bx + (thk < 0 ? 8 : -8), sy - 16, fl, '#000', thk < 0 ? 'left' : 'right');
+            }
+            barrier(sy, cx - vhalf, cx + vhalf, px);
+            var db = vhalf / (N - 1), roomy = db > 9 * fl;
+            text(N + ' slits' + (roomy ? '' : ', ' + dLabel()), cx - vhalf + 10, sy + 28, fl, '#333', 'left');
+            if (roomy) spacing(cx - far, db, sy + 8, sy + 18, fl);
+            text('Enlarged ' + Number((px / pxTrue).toPrecision(2)).toLocaleString('en-US') + '\u00d7', cx + vhalf - 10, sy + 28, fl, '#555', 'right');
+            ctx.restore();
+        }
+
+        function draw() {
+            if (!W) return;
+            var i, j, k, real = theta(cur), th, sc = box.scrollTop, sx = box.scrollLeft, x = xOf(cur), y = yOf(P[cur]);
+            th = Math.atan((x - cx) / Ld);                  // angle as drawn
+            ctx.clearRect(0, 0, VW, VH);
+            ctx.save();
+            ctx.translate(-sx, -sc);
+
+            // What the screen would look like: each 1 px column as bright as the brightest point in it, gamma corrected
+            var xl = Math.max(sx + 52, cx - half), xr = Math.min(sx + VW - 52, cx + half);
+            var pic = picIn.checked, trace = TOTAL;
+            if (pic) {
+                ctx.fillStyle = '#000';
+                ctx.fillRect(xl, top - 6, xr - xl, yOf(0) - top + 6);
+            }
+            for (k = Math.ceil(xl - sx); pic && sx + k < xr; k++) {
+                var pm = 0;
+                for (i = idxAt(sx + k), j = idxAt(sx + k + 1); i <= j; i++) if (P[i] > pm) pm = P[i];
+                var b = Math.pow(pm, 1 / 2.2);
+                if (b < 0.01) continue;
+                ctx.fillStyle = 'rgb(' + Math.round(255 * b) + ',' + Math.round(25 * b) + ',' + Math.round(25 * b) + ')';
+                ctx.fillRect(sx + k, top - 6, 1, yOf(0) - top + 6);
+            }
+
+            // Probability axis
+            line(cx - half, yOf(0), cx + half, yOf(0), '#ccc', 1);
+            line(cx - half, yOf(1), cx + half, yOf(1), '#888', 1, [4, 4]);
+            // Traced parts of the curve
+            var i1 = idxAt(sx + VW);                        // only what's in view
+            for (i = idxAt(sx); i <= i1; i = j + 1) {
+                for (j = i; j <= i1 && seen[j]; j++);
+                if (j - i < 2) continue;
+                ctx.beginPath();
+                curve(i, j);
+                ctx.strokeStyle = trace; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.stroke();
+            }
+
+            ctx.fillStyle = '#fff';                         // margins
+            ctx.fillRect(sx, 0, 52, ys - 18);
+            ctx.fillRect(sx + VW - 52, 0, 52, ys - 18);
+
+            // Axis below the curve: position on the screen, theta, or the path length difference d sin(theta) in wavelengths
+            var path = N === 2 && pathIn.checked, ang = !path && thIn.checked, big = 0.1, most = THMAX, dec;
+            function nice(min) {                            // smallest of 1, 2, 5 x 10^n that's at least min
+                var b = Math.pow(10, Math.floor(Math.log10(min) + 1e-9));
+                return b * (min <= 1.0001 * b ? 1 : min <= 2 * b ? 2 : min <= 5 * b ? 5 : 10);
+            }
+            if (path) { big = nice(42 * D / L); most = D * Math.sin(THMAX); }
+            else if (ang) big = nice(85 / L);
+            else { big = nice(8500 * dist / L); most = 100 * dist * TAN; }
+            dec = Math.max(0, -Math.floor(Math.log10(big) + 1e-9));
+            var small = big / 2, nt = Math.floor(most / small + 1e-9), ya = yOf(0);
+            for (k = -nt; k <= nt; k++) {
+                var v = k * small, tx = cx + L * (path ? Math.tan(Math.asin(v / D)) : ang ? Math.tan(v) : v / (100 * dist)), major = k % 2 === 0;
+                if (tx < sx + 51 || tx > sx + VW - 51) continue;
+                line(tx, ya, tx, ya + (major ? 9 : 5), '#333', 1.5);
+                if (major) text((k ? v.toFixed(dec).replace('-', '\u2212') : '0') + (path && k ? '\u03bb' : ''), tx, ya + 19, fs * 0.85, '#333', 'center');
+            }
+
+            text('0', sx + 44, yOf(0), fs * 0.8, '#555', 'right');
+            text('Max probability', sx + 52, top - fs, fs * 0.9, '#555', 'left');
+
+            text(path ? 'Path length difference' : ang ? '\u03b8 (radians)' : 'Position on screen (cm)', sx + VW - 52, ya + 38, fs * 0.9, '#555', 'right');
+
+            // Distance to the screen, labeled in the middle of the part in view
+            var xD = cx - spread / 2 - 40, yD = (Math.max(ys, sc) + Math.min(yb, sc + VH)) / 2;
+            arrows(xD, ys + 4, xD, yb - 1);
+            text('D = ' + dist + ' m', xD - 10, yD, fs, '#333', 'right');
+
+            // Straight-ahead direction, the line to the selected point, and theta
+            line(cx, ys, cx, yb, '#888', 1.5, [6, 5]);
+            line(cx, yb, x, ys, 'rgba(214,39,40,0.4)', 2);
+            // One path from each slit. If they're too close together to tell apart, shade the area they cover
+            var gap = spread / (N - 1);
+            if (gap >= 2) for (k = 0; k < N; k++) line(cx - spread / 2 + k * gap, yb, x, ys, RAY, Math.max(0.75, Math.min(2.5, gap / 8)));
+            else {
+                ctx.beginPath();
+                ctx.moveTo(cx - spread / 2, yb); ctx.lineTo(x, ys); ctx.lineTo(cx + spread / 2, yb);
+                ctx.fillStyle = 'rgba(214,39,40,0.35)'; ctx.fill();
+                line(cx - spread / 2, yb, x, ys, RAY, 2.5);
+                line(cx + spread / 2, yb, x, ys, RAY, 2.5);
+            }
+            // Draw the arc partway up if it's in view there. Otherwise it crosses the line 80 px below the screen, and is cut
+            // off where it would rise above the screen
+            var r = 0.6 * Ld, a = Math.abs(th), sg = th < 0 ? -1 : 1, ex = cx + r * Math.sin(th);
+            if (yb > VH || Math.min(cx, ex) < sx + 20 || Math.max(cx, ex) > sx + VW - 20) r = (Ld - 80) / Math.cos(th);
+            if (a * r > 2) {
+                ctx.save();
+                ctx.beginPath(); ctx.rect(sx, ys, VW, Ld); ctx.clip();
+                ctx.beginPath();
+                ctx.arc(cx, yb, r, -Math.PI / 2 + Math.min(0, th), -Math.PI / 2 + Math.max(0, th));
+                ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.stroke();
+                ctx.restore();
+            }
+            // theta sits under the arc if it fits there (kept in view and below the screen), otherwise just outside the line
+            var lr = r - 1.2 * fs, wide = a * lr > 2 * fs, la;
+            if (wide) {
+                var lx = Math.max(sx + 70, Math.min(sx + VW - 70, cx + lr * Math.sin(th / 2)));
+                la = sg * Math.asin(Math.max(-1, Math.min(1, (lx - cx) / lr)));
+                la = Math.max(la, Math.acos(Math.min(1, (Ld - 2 * fs) / lr)));
+                la = sg * Math.max(0, Math.min(a - fs / lr, la));
+            } else la = th + sg * (0.9 * fs + spread / 2 * (1 - r / Ld)) / lr;     // clear of the path from the slit
+            text('θ', cx + lr * Math.sin(la), yb - lr * Math.cos(la), fs * 1.4, '#000', 'center', 'italic');
+
+            barrier(yb, cx - half, cx + half, spread / ((N - 1) * d));
+            if (boxed) zoomBox(real);
+            else {
+                ctx.fillStyle = 'rgba(214,39,40,0.55)';
+                ctx.fillRect(cx - spread / 2 - 5, yb + 8, spread + 10, 34);
+                text('Incoming laser', cx + spread / 2 + 16, yb + 26, fs * 0.9, '#555', 'left');
+                text(N + ' slits', cx - spread / 2 - 16, yb + 26, fs * 0.9, '#333', 'right');
+                spacing(cx - spread / 2, spread / (N - 1), yb + 10, yb + 55, fs);
+            }
+
+            // Screen, handle, and the matching point on the curve
+            line(cx - half, ys, cx + half, ys, '#333', 5);
+            text('Screen', sx + VW - 52, ys + fs * 1.6, fs, '#333', 'right');
+            line(x, ys, x, y, '#999', 1.5, [3, 3]);
+            ctx.beginPath(); ctx.arc(x, y, 5, 0, 2 * Math.PI); ctx.fillStyle = trace; ctx.fill();
+            ctx.beginPath(); ctx.arc(x, ys, 11, 0, 2 * Math.PI);
+            ctx.fillStyle = RAY; ctx.fill();
+            ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+            if (document.activeElement === cv) {
+                ctx.beginPath(); ctx.arc(x, ys, 14, 0, 2 * Math.PI);
+                ctx.strokeStyle = '#333'; ctx.lineWidth = 1.5; ctx.stroke();
+            }
+
+            if (phIn.checked) phasors(real, sx, xD - 10 - 5.2 * fs);
+
+            ctx.restore();
+            if (sc < 20 && yb > VH) text('Scroll down to the slits \u2193', VW - 24, VH - fs, fs * 0.9, '#777', 'right');
+
+            var rad = real.toFixed(4).replace(/^-(0\.0+)$/, '$1');
+            var label = rad.replace('-', '\u2212') + ' rad', p = (P[cur] * N * N).toFixed(2);
+            thVal.textContent = label;
+            pVal.textContent = p;
+            var xm = (100 * dist * Math.tan(real)).toFixed(1).replace(/^-(0\.0+)$/, '$1');
+            xVal.textContent = xm.replace('-', '\u2212') + ' cm';
+            cv.setAttribute('aria-valuenow', rad);
+            cv.setAttribute('aria-valuetext', 'theta ' + label + ', probability ' + p + ' r squared');
+        }
+
+        function resize() {
+            var w = box.clientWidth;
+            if (!w) return;
+            var dpr = window.devicePixelRatio || 1;
+            VW = w;
+            fs = VW < 600 ? 13 : 17;
+            vhalf = VW / 2 - 52;
+            top = 2.2 * fs;
+            var nav = document.querySelector('.navbar-fixed-top'), navH = 0;
+            if (nav && getComputedStyle(nav).position === 'fixed') navH = nav.offsetHeight;
+            VH = Math.max(480, window.innerHeight - navH);  // fills the window below the menu bar
+            box.style.height = box.style.minHeight = VH + 'px';
+            VH = box.clientHeight;                          // less any scrollbar
+            ys = top + Math.max(100, Math.min(240, 0.18 * VW, 0.23 * VH)) + AX;
+            bh = Math.max(170, Math.min(260, 0.31 * VH));
+            cv.width = Math.round(VW * dpr); cv.height = Math.round(VH * dpr);
+            cv.style.width = VW + 'px'; cv.style.height = VH + 'px';
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            setZoom();
+            center();
+            draw();
+        }
+
+        function pos(e) {
+            var b = cv.getBoundingClientRect();
+            return { x: e.clientX - b.left + box.scrollLeft, y: e.clientY - b.top + box.scrollTop };
+        }
+        function idxAt(x) { return clampIdx(((x - cx) / half + 1) * NS / 2); }
+        function snapAt(x) {                                // like idxAt, but snaps to maxima within 2 px
+            var i = idxAt(x), m = Math.round(D * Math.sin(theta(i)));
+            if (Math.abs(m) > D * Math.sin(THMAX)) return i;
+            var j = maxIdx(m);
+            return Math.abs(xOf(j) - x) <= 2 ? j : i;
+        }
+        function nearScreen(p) { return Math.abs(p.y - ys) < 24; }
+        // While dragging near the left or right edge of the view, scroll that way
+        var dragX = 0, EDGE = 40;
+        function edgeScroll() {
+            if (!drag) return;
+            var x = dragX - cv.getBoundingClientRect().left, v = 0;
+            if (x < EDGE) v = x - EDGE; else if (x > VW - EDGE) v = x - (VW - EDGE);
+            if (v) {
+                box.scrollLeft += Math.max(-30, Math.min(30, 0.35 * v));
+                slideTo(snapAt(x + box.scrollLeft));
+            }
+            requestAnimationFrame(edgeScroll);
+        }
+        cv.addEventListener('pointerdown', function (e) {
+            var p = pos(e);
+            if (!nearScreen(p)) return;
+            setPlaying(false);
+            drag = true; dragX = e.clientX;
+            requestAnimationFrame(edgeScroll);
+            cv.setPointerCapture(e.pointerId);
+            if (Math.abs(p.x - xOf(cur)) < 20) slideTo(snapAt(p.x));
+            else jumpTo(snapAt(p.x));                        // clicking elsewhere on the screen doesn't trace the part skipped
+        });
+        cv.addEventListener('pointermove', function (e) {
+            var p = pos(e);
+            if (drag) { dragX = e.clientX; slideTo(snapAt(p.x)); }
+            cv.style.cursor = drag ? 'grabbing' : nearScreen(p) ? 'grab' : 'default';
+        });
+        function endDrag() { drag = false; cv.style.cursor = 'default'; }
+        cv.addEventListener('pointerup', endDrag);
+        cv.addEventListener('pointercancel', endDrag);
+        // Keep touch drags on the screen line from scrolling the page
+        cv.addEventListener('touchstart', function (e) {
+            if (nearScreen(pos(e.touches[0]))) e.preventDefault();
+        }, { passive: false });
+        cv.addEventListener('keydown', function (e) {
+            var step = Math.max(1, Math.round((e.shiftKey ? 6e-3 : 1.5e-4) * NS * TVIEW / TAN));
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') setPlaying(false);
+            if (e.key === 'ArrowLeft') slideTo(clampIdx(cur - step));
+            else if (e.key === 'ArrowRight') slideTo(clampIdx(cur + step));
+            else return;
+            var vx = xOf(cur) - box.scrollLeft;
+            if (vx < EDGE || vx > VW - EDGE) center();
+            e.preventDefault();
+        });
+        cv.addEventListener('focus', draw);
+        cv.addEventListener('blur', draw);
+        [nIn, dIn, lamIn, distIn].forEach(function (el) {
+            el.addEventListener('input', setup);
+            el.addEventListener('change', function () {
+                tidy(el, el === nIn ? N : el === dIn ? d : el === lamIn ? lam : dist, el === nIn);
+                setup();
+            });
+        });
+        zIn.addEventListener('input', function () { setZoom(); center(); draw(); });
+        picIn.addEventListener('change', restart);
+        phIn.addEventListener('change', restart);
+        pathIn.addEventListener('change', function () { if (pathIn.checked) thIn.checked = false; restart(); });
+        thIn.addEventListener('change', function () { if (thIn.checked) pathIn.checked = false; restart(); });
+        box.addEventListener('scroll', draw);
+        document.getElementById('ms-reset').addEventListener('click', function () {
+            [nIn, dIn, lamIn, distIn, zIn].forEach(function (el) { el.value = el.defaultValue; });
+            [picIn, phIn, thIn, pathIn].forEach(function (el) { el.checked = el.defaultChecked; });
+            box.scrollTop = 0;
+            setup();
+            setZoom();
+            restart();
+        });
+        window.addEventListener('resize', resize);
+        setup();
+        resize();
+    })();
+    </script>
 
     <!-- State space vs. phase space: a cloud of beads on a wire y = a x^4 spinning about its vertical axis at rate
          Omega (m = g = 1). H = p^2/(2M) - Omega^2 x^2/2 + a x^4 with M(x) = 1 + 16 a^2 x^6, so area in (x, p) is
