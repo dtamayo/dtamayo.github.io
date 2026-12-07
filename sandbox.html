@@ -238,6 +238,112 @@
             <div class="col-lg-12">
                 <hr class="section-heading-spacer">
                 <div class="clearfix"></div>
+                <h2 class="section-heading">Surface of Section and Area Preservation</h2>
+            </div>
+        </div>
+        <div class="dp-controls" style="margin-top:20px">
+            <span>Click launches:</span>
+            <label><input type="radio" name="lv-mode" value="orbit" checked> a single trajectory</label>
+            <label><input type="radio" name="lv-mode" value="disk"> a disk</label>
+        </div>
+        <div class="dp-controls">
+            <button type="button" class="btn btn-default btn-sm" id="lv-play"><i class="fa fa-play"></i> Play</button>
+            <label>time <input type="range" id="lv-time" min="0" max="80" step="1" value="80"><span class="dp-val sd-wide" id="lv-time-val">4.00 periods</span></label>
+            <label>$\alpha$ <input type="range" id="lv-alpha" min="0" max="5" step="0.05" value="1.5"><span class="dp-val" id="lv-alpha-val">1.50</span></label>
+            <label>$\epsilon$ <input type="range" id="lv-eps" min="0" max="0.25" step="0.0025" value="0"><span class="dp-val" id="lv-eps-val">0.000</span></label>
+            <label><input type="checkbox" id="lv-bg"> background curves</label>
+        </div>
+        <div class="dp-controls lv-orbit-only">
+            <label>crossings <input type="range" id="lv-ncross" min="20" max="1000" step="10" value="200"><span class="dp-val" id="lv-ncross-val">200</span></label>
+            <button type="button" class="btn btn-default btn-sm" id="lv-clear"><i class="fa fa-trash"></i> Clear</button>
+        </div>
+        <div class="dp-controls lv-disk-only">
+            <label>periods <input type="range" id="lv-periods" min="1" max="8" step="1" value="4"><span class="dp-val" id="lv-periods-val">4</span></label>
+            <label>disk $\theta$ radius <input type="range" id="lv-radius" min="0.1" max="1.5" step="0.05" value="0.6"><span class="dp-val" id="lv-radius-val">0.60</span></label>
+            <label><input type="checkbox" id="lv-tube" checked> tube walls</label>
+        </div>
+        <div class="row">
+            <div class="col-sm-6">
+                <h4 class="text-center">Extended phase space $(\theta, p, 2\pi t)$, one drive period</h4>
+                <canvas id="lv-3d" class="dp-canvas" style="touch-action:none; cursor:grab"></canvas>
+            </div>
+            <div class="col-sm-6">
+                <h4 class="text-center">Surface of section, $2\pi t = 0, 2\pi, 4\pi, \dots$</h4>
+                <canvas id="lv-sos" class="dp-canvas" style="cursor:crosshair"></canvas>
+            </div>
+        </div>
+        <div id="lv-status" class="dp2-status"></div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <hr class="section-heading-spacer">
+                <div class="clearfix"></div>
+                <h2 class="section-heading">Stable and Unstable Manifolds: Lobes Map to Lobes</h2>
+            </div>
+        </div>
+        <div class="dp-controls" style="margin-top:20px">
+            <button type="button" class="btn btn-default btn-sm" id="mf-play"><i class="fa fa-play"></i> Play</button>
+            <label>time <input type="range" id="mf-time" min="0" max="40" step="1" value="40"><span class="dp-val sd-wide" id="mf-time-val">2.00 periods</span></label>
+            <label>periods <input type="range" id="mf-periods" min="1" max="3" step="1" value="2"><span class="dp-val" id="mf-periods-val">2</span></label>
+        </div>
+        <div class="dp-controls">
+            <label>$\alpha$ <input type="range" id="mf-alpha" min="0.5" max="2.5" step="0.05" value="2"><span class="dp-val" id="mf-alpha-val">2.00</span></label>
+            <label>$\epsilon$ <input type="range" id="mf-eps" min="0" max="2.5" step="0.05" value="1"><span class="dp-val" id="mf-eps-val">1.00</span></label>
+            <label><input type="checkbox" id="mf-sheets" checked> manifold sheets</label>
+        </div>
+        <div class="row">
+            <div class="col-sm-6">
+                <h4 class="text-center">Extended phase space $(\theta, p, 2\pi t)$, one drive period</h4>
+                <canvas id="mf-3d" class="dp-canvas" style="touch-action:none; cursor:grab"></canvas>
+            </div>
+            <div class="col-sm-6">
+                <h4 class="text-center">Surface of section, $2\pi t = 0, 2\pi, 4\pi, \dots$</h4>
+                <canvas id="mf-sos" class="dp-canvas" style="cursor:pointer"></canvas>
+            </div>
+        </div>
+        <div id="mf-status" class="dp2-status"></div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <hr class="section-heading-spacer">
+                <div class="clearfix"></div>
+                <h2 class="section-heading">The Homoclinic Tangle as a Smale Horseshoe</h2>
+            </div>
+        </div>
+        <div class="dp-controls" style="margin-top:20px">
+            <button type="button" class="btn btn-default btn-sm" id="hs-play"><i class="fa fa-step-forward"></i> Next iteration</button>
+            <button type="button" class="btn btn-default btn-sm" id="hs-reset"><i class="fa fa-undo"></i> Reset</button>
+            <label>time <input type="range" id="hs-time" min="0" max="40" step="1" value="0"><span class="dp-val sd-wide" id="hs-time-val">0.00 periods</span></label>
+            <label>return time $N$ <input type="range" id="hs-periods" min="1" max="3" step="1" value="1"><span class="dp-val" id="hs-periods-val">1</span></label>
+        </div>
+        <div class="dp-controls">
+            <label>$\alpha$ <input type="range" id="hs-alpha" min="0.5" max="2.5" step="0.05" value="2"><span class="dp-val" id="hs-alpha-val">2.00</span></label>
+            <label>$\epsilon$ <input type="range" id="hs-eps" min="0" max="2.5" step="0.05" value="1"><span class="dp-val" id="hs-eps-val">1.00</span></label>
+            <label><input type="checkbox" id="hs-sheets"> manifold sheets</label>
+            <label><input type="checkbox" id="hs-sos-on"> surface of section</label>
+        </div>
+        <div class="row">
+            <div class="col-sm-6">
+                <h4 class="text-center">Extended phase space $(\theta, p, 2\pi t)$, one drive period</h4>
+                <canvas id="hs-3d" class="dp-canvas" style="touch-action:none; cursor:grab"></canvas>
+            </div>
+            <div class="col-sm-6">
+                <h4 class="text-center">Surface of section, $2\pi t = 0, 2\pi, 4\pi, \dots$</h4>
+                <canvas id="hs-sos" class="dp-canvas"></canvas>
+            </div>
+        </div>
+        <div id="hs-status" class="dp2-status"></div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <hr class="section-heading-spacer">
+                <div class="clearfix"></div>
                 <h2 class="section-heading">Multiple Slit Diffraction</h2>
                 <p class="lead">Drag the red handle along the screen to trace out the probability of a photon landing at each angle $\theta$.</p>
             </div>
@@ -4921,6 +5027,2502 @@
         resize();
         clearSS();
         clearSD();
+    })();
+    </script>
+
+    <!-- The Driven Pendulum: Liouville's theorem. A disk of initial conditions is carried by the flow through
+         extended phase space (theta, p, t); its boundary orbits sweep out a tube whose horizontal cross-sections
+         all have the same area, and the slices at t = 0, 1, 2, ... are the surface of section. -->
+    <script>
+    (function() {
+        // <lv-core> integrator and boundary tracing, kept free of the page
+        var TWO_PI = 2 * Math.PI;
+        var STEPS = 40;               // time steps per drive period (as in the sections above)
+        var RING = 2;                 // keep every RING-th step
+        var RPP = STEPS / RING;       // kept samples ("rings") per period
+        var V_MAX = 10;               // plot range in p
+        var M0 = 160, M_CAP = 2400;   // boundary orbits: initial number and cap
+        var GAP = 0.05;               // max gap between neighbouring boundary points (plot units, both axes span 2 pi)
+
+        var cb = Math.cbrt(2);
+        var w1 = 1 / (2 - cb), w0 = -cb / (2 - cb);
+        var C = [w1 / 2, (w0 + w1) / 2, (w0 + w1) / 2, w1 / 2];
+        var D = [w1, w0, w1];
+
+        // one orbit from (th, v) at t = 0, stored every RING steps into TH, V (length nP * RPP + 1); theta unwrapped
+        function orbit(th, v, nP, alpha, eps, TH, V) {
+            var h = 1 / STEPS, r = 0;
+            TH[0] = th; V[0] = v;
+            for (var n = 0; n < nP; n++) {
+                for (var s = 0; s < STEPS; s++) {
+                    var t = n + s * h;
+                    for (var i = 0; i < 3; i++) {
+                        th += C[i] * h * v;
+                        t += C[i] * h;
+                        v += D[i] * h * (-alpha * Math.sin(th) - eps * (Math.sin(th - TWO_PI * t) + Math.sin(th + TWO_PI * t)));
+                    }
+                    th += C[3] * h * v;
+                    if ((s + 1) % RING === 0) { r++; TH[r] = th; V[r] = v; }
+                }
+            }
+        }
+
+        // Boundary of the disk (th0 + r cos, p0 + r sqrt(alpha) sin), carried for nP periods. The aspect ratio
+        // matches the energy contours near the elliptic fixed point, H ~ p^2/2 + alpha theta^2/2, so with eps = 0
+        // a small disk there just rotates; sqrt(alpha) is floored so the disk keeps some height when alpha -> 0.
+        // Wherever neighbours drift more than GAP apart at any kept time, a point is inserted midway in the
+        // initial parameter s and integrated from t = 0, so the boundary stays resolved as it stretches.
+        function traceBoundary(th0, p0, rad, nP, alpha, eps) {
+            var nR = nP * RPP, rp = rad * Math.sqrt(Math.max(alpha, 0.05)), sc = Math.PI / V_MAX;
+            function make(s) {
+                var o = { s: s, th: new Float64Array(nR + 1), p: new Float64Array(nR + 1) };
+                orbit(th0 + rad * Math.cos(TWO_PI * s), p0 + rp * Math.sin(TWO_PI * s), nP, alpha, eps, o.th, o.p);
+                return o;
+            }
+            var pts = [], capped = false;
+            for (var i = 0; i < M0; i++) pts.push(make(i / M0));
+            for (;;) {
+                var add = [];
+                for (i = 0; i < pts.length; i++) {
+                    var a = pts[i], b = pts[(i + 1) % pts.length];
+                    for (var r = 0; r <= nR; r++) {
+                        if (Math.hypot(b.th[r] - a.th[r], (b.p[r] - a.p[r]) * sc) > GAP) {
+                            add.push(((a.s + (b.s < a.s ? b.s + 1 : b.s)) / 2) % 1);
+                            break;
+                        }
+                    }
+                }
+                if (!add.length) break;
+                if (pts.length + add.length > M_CAP) { capped = true; break; }
+                add.forEach(function(s) { pts.push(make(s)); });
+                pts.sort(function(x, y) { return x.s - y.s; });
+            }
+            return { pts: pts, nR: nR, capped: capped, exact: Math.PI * rad * rp };
+        }
+
+        function area(pts, r) {   // shoelace, in (theta, p)
+            var A = 0, M = pts.length;
+            for (var i = 0; i < M; i++) {
+                var a = pts[i], b = pts[(i + 1) % M];
+                A += a.th[r] * b.p[r] - b.th[r] * a.p[r];
+            }
+            return Math.abs(A) / 2;
+        }
+        // </lv-core>
+
+        var FONT = '12px Lato, "Helvetica Neue", Helvetica, Arial, sans-serif';
+        var PM = { l: 52, r: 14, t: 8, b: 42 };
+        var STOPS = [[44, 62, 145], [31, 143, 180], [44, 162, 95], [230, 160, 26], [215, 48, 31]];
+        function palette(f) {   // f in [0, 1] -> [r, g, b], for the disk's sections in time order
+            var x = Math.max(0, Math.min(1, f)) * (STOPS.length - 1), i = Math.min(Math.floor(x), STOPS.length - 2), u = x - i;
+            return STOPS[i].map(function(c, j) { return Math.round(c + u * (STOPS[i + 1][j] - c)); });
+        }
+        function rgb(c, a) { return a === undefined ? 'rgb(' + c.join(',') + ')' : 'rgba(' + c.join(',') + ',' + a + ')'; }
+        var ORBIT_COLS = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd',
+                          '#8c564b', '#e377c2', '#7f7f7f', '#bcbd22', '#17becf'];
+
+        var st = { mode: 'orbit', alpha: 1.5, eps: 0, N: 4, rad: 0.6, th0: 0, p0: 2.4, tube: true, ncross: 200, bg: false };
+        var res = null, thread = null, kRange = [0, 0], kc = 0, playing = false, diskDirty = true;
+        var orbits = [];   // single trajectories; the last one is the one the time cursor drives
+
+        var cv3 = document.getElementById('lv-3d'), cv2 = document.getElementById('lv-sos');
+        var statusEl = document.getElementById('lv-status');
+        var playBtn = document.getElementById('lv-play'), timeEl = document.getElementById('lv-time');
+        var timeVal = document.getElementById('lv-time-val');
+
+        function wrap(x) { return ((x + Math.PI) % TWO_PI + TWO_PI) % TWO_PI - Math.PI; }
+
+        // ================= 3D: extended phase space =================
+        // world: x = theta, y = drive phase (0 at the bottom, 2 pi at y = HT), z = -p * PS (p = +10 at the back).
+        // The box is one drive period; each period of an orbit is folded into it.
+        var HT = 5, PS = Math.PI / V_MAX;
+        var renderer = new THREE.WebGLRenderer({ canvas: cv3, antialias: true });
+        renderer.setPixelRatio(window.devicePixelRatio || 1);
+        renderer.setClearColor(0xffffff);
+        renderer.localClippingEnabled = true;
+        var scene = new THREE.Scene();
+        scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+        var sun = new THREE.DirectionalLight(0xffffff, 0.45);
+        sun.position.set(3, 8, 5);
+        scene.add(sun);
+        var camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
+        var camAz = 0.55, camEl = 0.32, CAM_DIST = 22;
+        function setView() {
+            var ty = HT / 2;
+            camera.position.set(CAM_DIST * Math.cos(camEl) * Math.sin(camAz), ty + CAM_DIST * Math.sin(camEl),
+                                CAM_DIST * Math.cos(camEl) * Math.cos(camAz));
+            camera.lookAt(0, ty, 0);
+        }
+        setView();
+
+        // disk content is drawn in unwrapped theta, repeated at theta - 2 pi k and clipped to the box
+        var CLIP = [new THREE.Plane(new THREE.Vector3(-1, 0, 0), Math.PI), new THREE.Plane(new THREE.Vector3(1, 0, 0), Math.PI),
+                    new THREE.Plane(new THREE.Vector3(0, 0, -1), Math.PI), new THREE.Plane(new THREE.Vector3(0, 0, 1), Math.PI)];
+
+        var frameGroup = new THREE.Group(), diskGroup = new THREE.Group(), orbitGroup = new THREE.Group();
+        scene.add(frameGroup); scene.add(diskGroup); scene.add(orbitGroup);
+        var objs = null;   // handles to the disk objects that setTime() changes
+
+        function label(text, x, y, z, h, color, italic) {
+            var cv = document.createElement('canvas');
+            cv.width = 256; cv.height = 64;
+            var c = cv.getContext('2d');
+            c.font = italic ? 'italic 54px "Times New Roman", Times, serif' : '38px Lato, "Helvetica Neue", Arial, sans-serif';
+            c.fillStyle = color || '#000'; c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.fillText(text, 128, 32);
+            var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, transparent: true }));
+            sp.scale.set(4 * h, h, 1); sp.position.set(x, y, z); sp.renderOrder = 10;
+            frameGroup.add(sp);
+        }
+
+        function lineGeom(xyz) {
+            var g = new THREE.BufferGeometry();
+            g.setAttribute('position', new THREE.Float32BufferAttribute(xyz, 3));
+            return g;
+        }
+
+        function disposeGroup(group) {
+            group.traverse(function(o) {
+                if (o.geometry) o.geometry.dispose();
+                if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); }
+            });
+            group.clear();
+        }
+
+        // ---- the fixed frame: section planes at phase 0 and 2 pi, vertical box edges, labels ----
+        (function buildFrame() {
+            var P = Math.PI;
+            [0, HT].forEach(function(y) {
+                var pl = new THREE.Mesh(new THREE.PlaneGeometry(TWO_PI, TWO_PI),
+                    new THREE.MeshBasicMaterial({ color: 0x999999, transparent: true, opacity: 0.07, side: THREE.DoubleSide, depthWrite: false }));
+                pl.rotation.x = -Math.PI / 2; pl.position.y = y;
+                frameGroup.add(pl);
+                frameGroup.add(new THREE.LineLoop(lineGeom([-P, y, -P, P, y, -P, P, y, P, -P, y, P]),
+                    new THREE.LineBasicMaterial({ color: 0xaaaaaa })));
+            });
+            [[-P, -P], [P, -P], [P, P], [-P, P]].forEach(function(c) {
+                frameGroup.add(new THREE.Line(lineGeom([c[0], 0, c[1], c[0], HT, c[1]]), new THREE.LineBasicMaterial({ color: 0xcccccc })));
+            });
+            label('θ', 0, -0.45, P + 0.2, 0.5, '#000', true);
+            label('−π', -P, -0.4, P + 0.25, 0.3);
+            label('π', P, -0.4, P + 0.25, 0.3);
+            label('p', P + 0.45, -0.3, 0, 0.5, '#000', true);
+            label('−10', P + 0.45, -0.25, P, 0.3);
+            label('10', P + 0.45, -0.25, -P, 0.3);
+            // drive-phase axis up the front-left edge, ticked every quarter period
+            frameGroup.add(new THREE.Line(lineGeom([-P, 0, P, -P, HT + 0.15, P]), new THREE.LineBasicMaterial({ color: 0x000000 })));
+            ['0', 'π/2', 'π', '3π/2', '2π'].forEach(function(lab, i) {
+                var y = i / 4 * HT;
+                frameGroup.add(new THREE.Line(lineGeom([-P, y, P, -P - 0.15, y, P + 0.15]), new THREE.LineBasicMaterial({ color: 0x000000 })));
+                label(lab, -P - 0.7, y, P + 0.3, 0.34);
+            });
+            label('2πt', -P - 0.2, HT + 0.45, P, 0.45, '#000', true);
+        })();
+
+        // ================= the disk =================
+        function ringXYZ(r) {   // boundary at kept sample r, on the plane y = 0 (unwrapped theta); meshes are lifted into place
+            var pts = res.pts, out = new Float32Array(3 * pts.length);
+            for (var i = 0; i < pts.length; i++) { out[3 * i] = pts[i].th[r]; out[3 * i + 2] = -pts[i].p[r] * PS; }
+            return out;
+        }
+
+        function fillGeom(r) {  // the region enclosed by the boundary at sample r, triangulated, on y = 0
+            var pts = res.pts, contour = [];
+            for (var i = 0; i < pts.length; i++) contour.push(new THREE.Vector2(pts[i].th[r], pts[i].p[r]));
+            var tris = THREE.ShapeUtils.triangulateShape(contour, []);   // may drop a duplicate end point
+            var pos = new Float32Array(3 * contour.length), idx = [];
+            contour.forEach(function(q, i) { pos[3 * i] = q.x; pos[3 * i + 2] = -q.y * PS; });
+            tris.forEach(function(t) { idx.push(t[0], t[1], t[2]); });
+            var g = lineGeom(pos);
+            g.setIndex(idx);
+            return g;
+        }
+
+        function buildDisk() {
+            disposeGroup(diskGroup);
+            var pts = res.pts, M = pts.length, N = st.N, P = Math.PI;
+
+            // one tube and one thread segment per period, each spanning the box from y = 0 to HT
+            var tubes = [], threads = [];
+            for (var per = 0; per < N; per++) {
+                var r0 = per * RPP;
+                var tubePos = new Float32Array(3 * M * (RPP + 1)), tubeCol = new Float32Array(3 * M * (RPP + 1));
+                for (var j = 0; j <= RPP; j++) {
+                    var r = r0 + j, c = palette((per + j / RPP) / N), y = j / RPP * HT;
+                    for (var i = 0; i < M; i++) {
+                        var q = 3 * (j * M + i);
+                        tubePos[q] = pts[i].th[r]; tubePos[q + 1] = y; tubePos[q + 2] = -pts[i].p[r] * PS;
+                        tubeCol[q] = c[0] / 255; tubeCol[q + 1] = c[1] / 255; tubeCol[q + 2] = c[2] / 255;
+                    }
+                }
+                var tIdx = new Uint32Array(6 * M * RPP), z = 0;
+                for (j = 0; j < RPP; j++) {
+                    for (i = 0; i < M; i++) {
+                        var a = j * M + i, b = j * M + (i + 1) % M;
+                        tIdx[z++] = a; tIdx[z++] = b; tIdx[z++] = b + M;
+                        tIdx[z++] = a; tIdx[z++] = b + M; tIdx[z++] = a + M;
+                    }
+                }
+                var tubeG = lineGeom(tubePos);
+                tubeG.setAttribute('color', new THREE.Float32BufferAttribute(tubeCol, 3));
+                tubeG.setIndex(new THREE.BufferAttribute(tIdx, 1));
+                tubeG.computeVertexNormals();
+                tubes.push(tubeG);
+
+                var thXYZ = new Float32Array(3 * (RPP + 1));
+                for (j = 0; j <= RPP; j++) {
+                    thXYZ[3 * j] = thread.th[r0 + j]; thXYZ[3 * j + 1] = j / RPP * HT; thXYZ[3 * j + 2] = -thread.p[r0 + j] * PS;
+                }
+                threads.push(lineGeom(thXYZ));
+            }
+            var tubeM = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.3,
+                side: THREE.DoubleSide, depthWrite: false, clippingPlanes: CLIP });
+            var threadNow = new THREE.LineBasicMaterial({ color: 0x000000, clippingPlanes: CLIP });
+            var threadPast = new THREE.LineBasicMaterial({ color: 0x9a9a9a, clippingPlanes: CLIP });
+
+            var secs = [];
+            for (var n = 0; n <= N; n++) {
+                var col = new THREE.Color(rgb(palette(n / N)));
+                secs.push({
+                    fillG: fillGeom(n * RPP),
+                    fillM: new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false, clippingPlanes: CLIP }),
+                    lineG: lineGeom(ringXYZ(n * RPP)),
+                    lineM: new THREE.LineBasicMaterial({ color: col, clippingPlanes: CLIP }),
+                    pastM: new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.4, clippingPlanes: CLIP })
+                });
+            }
+            var dotG = new THREE.SphereGeometry(0.07, 12, 8), dotM = new THREE.MeshBasicMaterial({ color: 0x000000, clippingPlanes: CLIP });
+
+            var sliceLineG = lineGeom(new Float32Array(3 * M));
+            var sliceFillM = new THREE.MeshBasicMaterial({ color: 0x777777, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false, clippingPlanes: CLIP });
+            var sliceLineM = new THREE.LineBasicMaterial({ color: 0x333333, clippingPlanes: CLIP });
+            var slicePlane = new THREE.LineLoop(lineGeom([-P, 0, -P, P, 0, -P, P, 0, P, -P, 0, P]), new THREE.LineBasicMaterial({ color: 0x555555 }));
+            diskGroup.add(slicePlane);
+
+            // one copy per 2 pi shift that can reach the box
+            var copies = [];
+            for (var k = kRange[0]; k <= kRange[1]; k++) {
+                var g = new THREE.Group();
+                g.position.x = -TWO_PI * k;
+                var cp = { tubes: [], threads: [], fills: [], lines: [], past: [], dots: [],
+                           sliceFill: new THREE.Mesh(new THREE.BufferGeometry(), sliceFillM),
+                           sliceLine: new THREE.LineLoop(sliceLineG, sliceLineM) };
+                tubes.forEach(function(tg) {
+                    var m = new THREE.Mesh(tg, tubeM);
+                    m.renderOrder = 1;
+                    g.add(m); cp.tubes.push(m);
+                });
+                threads.forEach(function(lg) {
+                    var l = new THREE.Line(lg, threadPast);
+                    g.add(l); cp.threads.push(l);
+                });
+                secs.forEach(function(s, n) {
+                    var f = new THREE.Mesh(s.fillG, s.fillM), l = new THREE.LineLoop(s.lineG, s.lineM);
+                    var h = new THREE.LineLoop(s.lineG, s.pastM), d = new THREE.Mesh(dotG, dotM);
+                    f.renderOrder = 2; l.renderOrder = 3; h.renderOrder = 3;
+                    d.position.set(thread.th[n * RPP], 0, -thread.p[n * RPP] * PS);
+                    g.add(f); g.add(l); g.add(h); g.add(d);
+                    cp.fills.push(f); cp.lines.push(l); cp.past.push(h); cp.dots.push(d);
+                });
+                cp.sliceFill.renderOrder = 2; cp.sliceLine.renderOrder = 3;
+                g.add(cp.sliceFill); g.add(cp.sliceLine);
+                diskGroup.add(g);
+                copies.push(cp);
+            }
+            objs = { copies: copies, tubes: tubes, threads: threads, threadNow: threadNow, threadPast: threadPast,
+                     sliceLineG: sliceLineG, slicePlane: slicePlane, sliceFillG: null };
+        }
+
+        function computeDisk() {
+            res = traceBoundary(st.th0, st.p0, st.rad, st.N, st.alpha, st.eps);
+            thread = { th: new Float64Array(res.nR + 1), p: new Float64Array(res.nR + 1) };
+            orbit(st.th0, st.p0, st.N, st.alpha, st.eps, thread.th, thread.p);
+            var lo = Infinity, hi = -Infinity;
+            res.pts.forEach(function(o) { for (var r = 0; r <= res.nR; r++) { lo = Math.min(lo, o.th[r]); hi = Math.max(hi, o.th[r]); } });
+            kRange = [Math.ceil((lo - Math.PI) / TWO_PI), Math.floor((hi + Math.PI) / TWO_PI)];
+            buildDisk();
+            diskDirty = false;
+        }
+
+        // ================= single trajectories =================
+        // Each orbit is folded into the box as line segments, one per kept step, in time order, so drawing the first
+        // 2k vertices shows the orbit up to sample k. Theta is wrapped; a step that jumps across theta = +/-pi is
+        // collapsed to a point. Its crossings of the section are points on the bottom plane.
+        function addOrbit(th0, p0) {
+            var nP = st.ncross, nR = nP * RPP;
+            var o = { th: new Float64Array(nR + 1), p: new Float64Array(nR + 1), nR: nR, nP: nP, th0: th0, p0: p0,
+                      col: ORBIT_COLS[orbits.length % ORBIT_COLS.length] };
+            orbit(th0, p0, nP, st.alpha, st.eps, o.th, o.p);
+            var seg = new Float32Array(6 * nR);
+            for (var r = 0; r < nR; r++) {
+                var j = r % RPP, w0 = wrap(o.th[r]), w1 = wrap(o.th[r + 1]), q = 6 * r;
+                var jump = Math.abs(w1 - w0) > Math.PI;
+                seg[q] = w0; seg[q + 1] = j / RPP * HT; seg[q + 2] = -o.p[r] * PS;
+                seg[q + 3] = jump ? w0 : w1; seg[q + 4] = jump ? seg[q + 1] : (j + 1) / RPP * HT; seg[q + 5] = jump ? seg[q + 2] : -o.p[r + 1] * PS;
+            }
+            var cross = new Float32Array(3 * (nP + 1));
+            for (var n = 0; n <= nP; n++) { cross[3 * n] = wrap(o.th[n * RPP]); cross[3 * n + 2] = -o.p[n * RPP] * PS; }
+            var col = new THREE.Color(o.col);
+            o.segG = lineGeom(seg);
+            o.crossG = lineGeom(cross);
+            o.lines = new THREE.LineSegments(o.segG, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.55, clippingPlanes: CLIP }));
+            o.dots = new THREE.Points(o.crossG, new THREE.PointsMaterial({ color: col, size: 4, sizeAttenuation: false, clippingPlanes: CLIP }));
+            o.dots.renderOrder = 4;
+            orbitGroup.add(o.lines); orbitGroup.add(o.dots);
+            orbits.push(o);
+        }
+        var marker = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 10), new THREE.MeshBasicMaterial({ color: 0x000000 }));
+        marker.visible = false;
+        scene.add(marker);
+
+        // ================= background curves =================
+        // A grid of orbits started on theta = 0 and theta = pi, sampled at drive phase 0 (the surface of section,
+        // drawn on the bottom and top planes and in the 2D panel) and at phase pi (a different section, half a
+        // period later, drawn on its own plane halfway up the box).
+        var BG_PERIODS = 250, BG_NV = 24;
+        var bg = { key: '', sec0: null, secPi: null };
+        var bgGroup = new THREE.Group();
+        scene.add(bgGroup);
+
+        function computeBackground() {
+            var key = st.alpha + ',' + st.eps;
+            if (bg.key === key) return;
+            var nP = BG_PERIODS, nO = 2 * BG_NV, half = RPP / 2;
+            var sec0 = new Float32Array(2 * nO * (nP + 1)), secPi = new Float32Array(2 * nO * nP), a = 0, b = 0;
+            var TH = new Float64Array(nP * RPP + 1), V = new Float64Array(nP * RPP + 1);
+            for (var i = 0; i < BG_NV; i++) {
+                var v0 = -0.95 * V_MAX + 1.9 * V_MAX * i / (BG_NV - 1);
+                [0, Math.PI].forEach(function(t0) {
+                    orbit(t0, v0, nP, st.alpha, st.eps, TH, V);
+                    for (var n = 0; n <= nP; n++) { sec0[a++] = wrap(TH[n * RPP]); sec0[a++] = V[n * RPP]; }
+                    for (n = 0; n < nP; n++) { secPi[b++] = wrap(TH[n * RPP + half]); secPi[b++] = V[n * RPP + half]; }
+                });
+            }
+            bg = { key: key, sec0: sec0, secPi: secPi };
+
+            disposeGroup(bgGroup);
+            var P = Math.PI;
+            function cloud(sec, y, color) {
+                var pos = new Float32Array(sec.length / 2 * 3);
+                for (var k = 0; k < sec.length / 2; k++) { pos[3 * k] = sec[2 * k]; pos[3 * k + 1] = y; pos[3 * k + 2] = -sec[2 * k + 1] * PS; }
+                var pts = new THREE.Points(lineGeom(pos), new THREE.PointsMaterial({ color: color, size: 1.6, sizeAttenuation: false,
+                    transparent: true, opacity: 0.7, clippingPlanes: CLIP }));
+                bgGroup.add(pts);
+            }
+            cloud(sec0, 0, 0x555555);
+            cloud(sec0, HT, 0x555555);
+            cloud(secPi, HT / 2, 0x7a3fa0);   // the phase-pi section, in its own colour
+            var mid = new THREE.Mesh(new THREE.PlaneGeometry(TWO_PI, TWO_PI),
+                new THREE.MeshBasicMaterial({ color: 0x7a3fa0, transparent: true, opacity: 0.06, side: THREE.DoubleSide, depthWrite: false }));
+            mid.rotation.x = -Math.PI / 2; mid.position.y = HT / 2;
+            bgGroup.add(mid);
+            bgGroup.add(new THREE.LineLoop(lineGeom([-P, HT / 2, -P, P, HT / 2, -P, P, HT / 2, P, -P, HT / 2, P]),
+                new THREE.LineBasicMaterial({ color: 0xb59ac6 })));
+        }
+
+        function render3D() { renderer.render(scene, camera); }
+
+        // ================= 2D: the surface of section =================
+        function fit2D() {
+            var dpr = window.devicePixelRatio || 1, w = cv2.clientWidth, h = Math.round(w * 1.0);
+            cv2.style.height = h + 'px';
+            cv2.width = Math.round(w * dpr); cv2.height = Math.round(h * dpr);
+            cv2.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+            cv2._w = w; cv2._h = h;
+            cv3.style.height = h + 'px';
+            renderer.setSize(cv3.clientWidth, h, false);
+            camera.aspect = cv3.clientWidth / h;
+            camera.updateProjectionMatrix();
+        }
+        function box() { return { x0: PM.l, y0: PM.t, w: cv2._w - PM.l - PM.r, h: cv2._h - PM.t - PM.b }; }
+        function X(b, th) { return b.x0 + (th + Math.PI) / TWO_PI * b.w; }
+        function Y(b, p) { return b.y0 + (V_MAX - p) / (2 * V_MAX) * b.h; }
+
+        function polygon(ctx, b, r, fill, stroke, dash) {
+            var pts = res.pts;
+            for (var k = kRange[0]; k <= kRange[1]; k++) {
+                ctx.beginPath();
+                for (var i = 0; i < pts.length; i++) {
+                    var x = X(b, pts[i].th[r] - TWO_PI * k), y = Y(b, pts[i].p[r]);
+                    if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+                }
+                ctx.closePath();
+                if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+                ctx.setLineDash(dash || []); ctx.strokeStyle = stroke; ctx.lineWidth = 1.3; ctx.stroke();
+                ctx.setLineDash([]);
+            }
+        }
+
+        function frame2D(ctx, b) {
+            ctx.strokeStyle = '#000'; ctx.lineWidth = 1;
+            ctx.strokeRect(b.x0, b.y0, b.w, b.h);
+            ctx.fillStyle = '#000'; ctx.font = FONT;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+            ['−π', '−π/2', '0', 'π/2', 'π'].forEach(function(lab, i) {
+                var x = b.x0 + i / 4 * b.w;
+                ctx.beginPath(); ctx.moveTo(x, b.y0 + b.h); ctx.lineTo(x, b.y0 + b.h + 4); ctx.stroke();
+                ctx.fillText(lab, x, b.y0 + b.h + 6);
+            });
+            ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+            [-10, -5, 0, 5, 10].forEach(function(v) {
+                var y = Y(b, v);
+                ctx.beginPath(); ctx.moveTo(b.x0 - 4, y); ctx.lineTo(b.x0, y); ctx.stroke();
+                ctx.fillText(String(v).replace('-', '−'), b.x0 - 6, y);
+            });
+            ctx.font = 'italic 15px "Times New Roman", serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+            ctx.fillText('θ', b.x0 + b.w / 2, cv2._h - 2);
+            ctx.save();
+            ctx.translate(14, b.y0 + b.h / 2); ctx.rotate(-Math.PI / 2);
+            ctx.textBaseline = 'middle';
+            ctx.fillText('p = θ̇', 0, 0);
+            ctx.restore();
+        }
+
+        function drawDisk2D(ctx, b) {
+            var N = st.N;
+            ctx.lineJoin = 'round';
+            for (var n = 0; n <= N && n * RPP <= kc; n++) {
+                var c = palette(n / N);
+                polygon(ctx, b, n * RPP, rgb(c, 0.3), rgb(c));
+            }
+            if (kc % RPP) polygon(ctx, b, kc, 'rgba(110,110,110,0.25)', '#444', [4, 3]);
+            ctx.font = FONT; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+            for (n = 0; n <= N && n * RPP <= kc; n++) {
+                var x = X(b, wrap(thread.th[n * RPP])), y = Y(b, thread.p[n * RPP]);
+                ctx.beginPath(); ctx.arc(x, y, 3, 0, TWO_PI); ctx.fillStyle = '#000'; ctx.fill();
+                ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillRect(x + 3, y - 15, 9, 13);
+                ctx.fillStyle = '#000'; ctx.fillText(String(n), x + 4, y - 2);
+            }
+        }
+
+        function drawOrbits2D(ctx, b) {
+            orbits.forEach(function(o, i) {
+                var last = i === orbits.length - 1, nMax = last ? Math.floor(kc / RPP) : o.nP;
+                ctx.fillStyle = o.col;
+                for (var n = 0; n <= nMax; n++)
+                    ctx.fillRect(X(b, wrap(o.th[n * RPP])) - 1.2, Y(b, o.p[n * RPP]) - 1.2, 2.4, 2.4);
+            });
+            orbits.forEach(function(o) {   // starting points on top
+                ctx.beginPath(); ctx.arc(X(b, wrap(o.th0)), Y(b, o.p0), 4, 0, TWO_PI);
+                ctx.fillStyle = o.col; ctx.fill();
+                ctx.lineWidth = 1; ctx.strokeStyle = '#000'; ctx.stroke();
+            });
+        }
+
+        function draw2D() {
+            var ctx = cv2.getContext('2d'), b = box();
+            ctx.clearRect(0, 0, cv2._w, cv2._h);
+            ctx.save();
+            ctx.beginPath(); ctx.rect(b.x0, b.y0, b.w, b.h); ctx.clip();
+            if (st.bg && bg.sec0) {
+                ctx.fillStyle = 'rgba(0,0,0,0.3)';
+                for (var k = 0; k < bg.sec0.length; k += 2) ctx.fillRect(X(b, bg.sec0[k]) - 0.5, Y(b, bg.sec0[k + 1]) - 0.5, 1, 1);
+            }
+            if (st.mode === 'disk') drawDisk2D(ctx, b); else drawOrbits2D(ctx, b);
+            ctx.restore();
+            frame2D(ctx, b);
+        }
+
+        // ================= time cursor =================
+        // Which period the box is showing at sample k, and how far up it (j = 0 .. RPP).
+        // Exactly at the end of a period we show that period finished (j = RPP), not the next one empty.
+        function periodOf(k, nP) {
+            var c = Math.floor(k / RPP), j = k - c * RPP;
+            if (c > 0 && j === 0) { c--; j = RPP; }
+            if (c >= nP) { c = nP - 1; j = RPP; }
+            return { c: c, j: j };
+        }
+
+        function phaseText(j) {   // drive phase 2 pi j / RPP, as a multiple of pi
+            var x = 2 * j / RPP;
+            return x === 0 ? '0' : (x === 1 ? 'π' : x.toFixed(2) + 'π');
+        }
+
+        function maxK() {
+            if (st.mode === 'disk') return res ? res.nR : 0;
+            return orbits.length ? orbits[orbits.length - 1].nR : 0;
+        }
+
+        function setTimeDisk() {
+            var M = res.pts.length, pc = periodOf(kc, st.N), c = pc.c, j = pc.j;
+            var mid = j > 0 && j < RPP, done = j === RPP;
+
+            objs.tubes.forEach(function(g, per) { g.setDrawRange(0, per === c ? 6 * M * j : Infinity); });
+            objs.threads.forEach(function(g, per) { g.setDrawRange(0, per === c ? j + 1 : Infinity); });
+            if (mid) {
+                objs.sliceLineG.attributes.position.array.set(ringXYZ(kc));
+                objs.sliceLineG.attributes.position.needsUpdate = true;
+                if (objs.sliceFillG) objs.sliceFillG.dispose();
+                objs.sliceFillG = fillGeom(kc);
+            }
+            objs.slicePlane.visible = mid;
+            objs.slicePlane.position.y = j / RPP * HT;
+            objs.copies.forEach(function(cp) {
+                cp.tubes.forEach(function(m, per) { m.visible = st.tube && per === c; });
+                cp.threads.forEach(function(l, per) {
+                    l.visible = per <= c;
+                    l.material = per === c ? objs.threadNow : objs.threadPast;
+                });
+                cp.fills.forEach(function(f, n) {
+                    var bottom = n === c, top = done && n === c + 1, y = top ? HT : 0;
+                    f.visible = cp.lines[n].visible = bottom || top;
+                    f.position.y = cp.lines[n].position.y = y;
+                    cp.past[n].visible = n < c;                      // earlier sections, faint, on the bottom plane
+                    cp.dots[n].visible = n <= c || top;
+                    cp.dots[n].position.y = y;
+                });
+                cp.sliceFill.visible = cp.sliceLine.visible = mid;
+                if (mid) {
+                    cp.sliceFill.geometry = objs.sliceFillG;
+                    cp.sliceFill.position.y = cp.sliceLine.position.y = j / RPP * HT;
+                }
+            });
+
+            var A = [];
+            for (var n = 0; n <= st.N && n * RPP <= kc; n++) A.push(area(res.pts, n * RPP).toFixed(4));
+            var s = 'Area after ' + A.map(function(_, n) { return n; }).join(', ') + ' periods:  ' + A.join(', ');
+            if (mid) s += '.  Now (period ' + (c + 1) + ', 2πt = ' + phaseText(j) + '): ' + area(res.pts, kc).toFixed(4);
+            s += '.  (Initial disk: π r_θ r_p = ' + res.exact.toFixed(4) + '; boundary traced by ' + M + ' orbits.)';
+            if (res.capped) s += '  The boundary is under-resolved, so these areas are only approximate; try fewer periods or a smaller disk.';
+            statusEl.textContent = s;
+        }
+
+        function setTimeOrbit() {
+            if (!orbits.length) {
+                marker.visible = false;
+                statusEl.textContent = 'Click the surface of section to launch a trajectory. Each click adds another.';
+                return;
+            }
+            orbits.forEach(function(o, i) {
+                var last = i === orbits.length - 1;
+                o.segG.setDrawRange(0, last ? 2 * kc : Infinity);
+                o.crossG.setDrawRange(0, last ? Math.floor(kc / RPP) + 1 : Infinity);
+            });
+            var o = orbits[orbits.length - 1], pc = periodOf(kc, o.nP);
+            marker.visible = kc < o.nR;
+            marker.position.set(wrap(o.th[kc]), pc.j / RPP * HT, -o.p[kc] * PS);
+            statusEl.innerHTML = 'Trajectory ' + orbits.length + ': &theta;<sub>0</sub> = ' + o.th0.toFixed(2) +
+                ', p<sub>0</sub> = ' + o.p0.toFixed(2) + '. &nbsp;' + Math.floor(kc / RPP) + ' of ' + o.nP + ' crossings' +
+                (kc < o.nR ? ' (period ' + (pc.c + 1) + ', 2&pi;t = ' + phaseText(pc.j) + ')' : '') + '.';
+        }
+
+        function setTime(k) {
+            kc = Math.max(0, Math.min(k, maxK()));
+            timeEl.value = kc;
+            timeVal.textContent = (kc / RPP).toFixed(2) + ' periods';
+            diskGroup.visible = st.mode === 'disk';
+            orbitGroup.visible = st.mode === 'orbit';
+            bgGroup.visible = st.bg;
+            if (st.mode === 'disk') { marker.visible = false; setTimeDisk(); } else setTimeOrbit();
+            render3D();
+            draw2D();
+        }
+
+        // Playback: one sample every RING_MS, holding at each section crossing. A trajectory runs for many periods,
+        // so after its first few it speeds up, a little more each period, to fill in its curve.
+        var lastTs = null, acc = 0, wait = 0, RING_MS = 40, HOLD_MS = 800, ORBIT_HOLD_MS = 400;
+        function setPlaying(p) {
+            playing = p;
+            playBtn.innerHTML = p ? '<i class="fa fa-pause"></i> Pause' : '<i class="fa fa-play"></i> Play';
+            if (p) { lastTs = null; acc = 0; wait = RING_MS; requestAnimationFrame(tick); }
+        }
+        function tick(ts) {
+            if (!playing) return;
+            if (lastTs !== null) acc += ts - lastTs;
+            lastTs = ts;
+            var c = Math.floor(kc / RPP);
+            if (st.mode === 'orbit' && c >= 3) {
+                setTime(kc + Math.min(10 * RPP, Math.ceil(c / 1.5)));
+            } else if (acc >= wait) {
+                acc = 0;
+                setTime(kc + 1);
+                wait = kc % RPP === 0 ? (st.mode === 'disk' ? HOLD_MS : ORBIT_HOLD_MS) : RING_MS;
+            }
+            if (kc >= maxK()) { setPlaying(false); return; }
+            requestAnimationFrame(tick);
+        }
+        function play() {
+            if (!maxK()) return;
+            if (kc >= maxK()) setTime(0);
+            setPlaying(true);
+        }
+
+        // ================= modes and controls =================
+        function syncControls() {
+            Array.prototype.forEach.call(document.querySelectorAll('.lv-disk-only'), function(el) { el.style.display = st.mode === 'disk' ? '' : 'none'; });
+            Array.prototype.forEach.call(document.querySelectorAll('.lv-orbit-only'), function(el) { el.style.display = st.mode === 'orbit' ? '' : 'none'; });
+            timeEl.max = Math.max(1, maxK());
+            timeEl.disabled = !maxK();
+        }
+
+        function clearOrbits() {
+            setPlaying(false);
+            disposeGroup(orbitGroup);
+            orbits = [];
+        }
+
+        function setMode(m) {
+            setPlaying(false);
+            st.mode = m;
+            if (m === 'disk' && diskDirty) computeDisk();
+            syncControls();
+            setTime(maxK());
+        }
+
+        // a change of alpha or eps invalidates everything; disk-only sliders only the disk
+        var pending = false;
+        function schedule(all) {
+            diskDirty = true;
+            if (all) clearOrbits();
+            if (pending) return;
+            pending = true;
+            requestAnimationFrame(function() {
+                pending = false;
+                setPlaying(false);
+                if (st.mode === 'disk') computeDisk();
+                if (st.bg) computeBackground();
+                syncControls();
+                setTime(maxK());
+            });
+        }
+
+        function bindRange(id, fmt, fn) {
+            var el = document.getElementById(id), out = document.getElementById(id + '-val');
+            function show() { out.textContent = fmt(parseFloat(el.value)); }
+            el.addEventListener('input', function() { show(); fn(parseFloat(el.value)); });
+            show();
+        }
+        function f2(x) { return x.toFixed(2); }
+        bindRange('lv-alpha', f2, function(x) { st.alpha = x; schedule(true); });
+        bindRange('lv-eps', function(x) { return x.toFixed(3); }, function(x) { st.eps = x; schedule(true); });
+        bindRange('lv-radius', f2, function(x) { st.rad = x; schedule(false); });
+        bindRange('lv-periods', String, function(x) { st.N = x; schedule(false); });
+        bindRange('lv-ncross', String, function(x) { st.ncross = x; });
+        timeEl.addEventListener('input', function() { setPlaying(false); setTime(parseInt(timeEl.value, 10)); });
+        playBtn.addEventListener('click', function() { if (playing) setPlaying(false); else play(); });
+        document.getElementById('lv-tube').addEventListener('change', function(e) { st.tube = e.target.checked; setTime(kc); });
+        var bgEl = document.getElementById('lv-bg');
+        bgEl.checked = st.bg;
+        bgEl.addEventListener('change', function() {
+            st.bg = bgEl.checked;
+            if (st.bg) computeBackground();
+            setTime(kc);
+        });
+        document.getElementById('lv-clear').addEventListener('click', function() { clearOrbits(); syncControls(); setTime(0); });
+        Array.prototype.forEach.call(document.querySelectorAll('input[name=lv-mode]'), function(el) {
+            el.checked = el.value === st.mode;
+            el.addEventListener('change', function() { if (el.checked) setMode(el.value); });
+        });
+
+        cv2.addEventListener('click', function(e) {
+            var r = cv2.getBoundingClientRect(), b = box();
+            var x = e.clientX - r.left - b.x0, y = e.clientY - r.top - b.y0;
+            if (x < 0 || x > b.w || y < 0 || y > b.h) return;
+            var th = -Math.PI + x / b.w * TWO_PI, p = V_MAX - y / b.h * 2 * V_MAX;
+            setPlaying(false);
+            if (st.mode === 'disk') { st.th0 = th; st.p0 = p; computeDisk(); }
+            else addOrbit(th, p);
+            syncControls();
+            setTime(0);
+            setPlaying(true);
+        });
+
+        // drag to orbit the camera about the vertical (time) axis and tilt it
+        var drag = null;
+        cv3.addEventListener('pointerdown', function(e) {
+            drag = { x: e.clientX, y: e.clientY };
+            cv3.setPointerCapture(e.pointerId);
+            cv3.style.cursor = 'grabbing';
+        });
+        cv3.addEventListener('pointermove', function(e) {
+            if (!drag) return;
+            camAz -= 0.008 * (e.clientX - drag.x);
+            camEl = Math.max(-0.25, Math.min(1.45, camEl + 0.008 * (e.clientY - drag.y)));
+            drag = { x: e.clientX, y: e.clientY };
+            setView();
+            render3D();
+        });
+        function endDrag() { drag = null; cv3.style.cursor = 'grab'; }
+        cv3.addEventListener('pointerup', endDrag);
+        cv3.addEventListener('pointercancel', endDrag);
+
+        window.addEventListener('resize', function() { fit2D(); render3D(); draw2D(); });
+        fit2D();
+        setMode(st.mode);
+    })();
+    </script>
+    <!-- Stable and unstable manifolds of the saddle (pi, 0) of the driven pendulum, their transverse intersections,
+         and the lobes between them. The 3D view is one drive period of extended phase space: the manifolds are
+         sheets, and a lobe carried for one period is a tube whose bottom face is lobe k and top face lobe k + 2. -->
+    <script>
+    (function() {
+        // <mf-core> manifolds, intersections and lobe flow, kept free of the page
+        var TWO_PI = 2 * Math.PI;
+        var STEPS = 40, RING = 2, RPP = STEPS / RING;   // as in the section above
+        var TOL = 0.02;                                  // max gap between neighbouring manifold points (plot units)
+        var SEED_CAP = 1200, FLOW_CAP = 3000, GAP = 0.03;
+        var TH_CUT = 3.0;                                // follow W^u until it first reaches theta = TH_CUT
+
+        var cb = Math.cbrt(2);
+        var w1 = 1 / (2 - cb), w0 = -cb / (2 - cb);
+        var C = [w1 / 2, (w0 + w1) / 2, (w0 + w1) / 2, w1 / 2];
+        var D = [w1, w0, w1];
+
+        // from (th, v) at t = 0 for nP periods; every RING-th step stored into TH, V if given; returns the end point
+        function orbit(th, v, nP, alpha, eps, TH, V) {
+            var h = 1 / STEPS, r = 0;
+            if (TH) { TH[0] = th; V[0] = v; }
+            for (var n = 0; n < nP; n++) {
+                for (var s = 0; s < STEPS; s++) {
+                    var t = n + s * h;
+                    for (var i = 0; i < 3; i++) {
+                        th += C[i] * h * v;
+                        t += C[i] * h;
+                        v += D[i] * h * (-alpha * Math.sin(th) - eps * (Math.sin(th - TWO_PI * t) + Math.sin(th + TWO_PI * t)));
+                    }
+                    th += C[3] * h * v;
+                    if (TH && (s + 1) % RING === 0) { r++; TH[r] = th; V[r] = v; }
+                }
+            }
+            return [th, v];
+        }
+
+        // Upper branch of the unstable manifold of the saddle at (-pi, 0), on the section 2 pi t = 0.
+        // The drive vanishes at theta = pi, so the saddle stays put for every eps. Seeds fill one fundamental domain
+        // on the unstable eigenvector (delta to delta * lambda_u); the k-th image of the domain is the next stretch of
+        // the curve. Each seed is integrated K + 1 periods with every kept sample stored, so each curve point also
+        // carries its flow over the following period (the manifold sheet in the 3D view). Where neighbours before
+        // the cut are more than TOL apart, a seed is inserted between them.
+        function unstableManifold(alpha, eps, sc) {
+            var x0 = -Math.PI, d = 1e-6;
+            var a = orbit(x0 + d, 0, 1, alpha, eps), b = orbit(x0, d, 1, alpha, eps);
+            var J00 = (a[0] - x0) / d, J01 = (b[0] - x0) / d, tr = J00 + b[1] / d;
+            if (!(tr > 2)) return null;                       // the saddle is no longer hyperbolic
+            var lu = (tr + Math.sqrt(tr * tr - 4)) / 2;
+            var ev = [J01, lu - J00], nn = Math.hypot(ev[0], ev[1]);
+            ev = [ev[0] / nn, ev[1] / nn];
+            if (ev[1] < 0) ev = [-ev[0], -ev[1]];
+            var delta = 1e-5, K = Math.ceil(Math.log(3 / delta) / Math.log(lu)) + 6, nS = (K + 1) * RPP + 1;
+            function make(u) {
+                var s = delta * Math.pow(lu, u), o = { u: u, th: new Float64Array(nS), p: new Float64Array(nS) };
+                orbit(x0 + s * ev[0], s * ev[1], K + 1, alpha, eps, o.th, o.p);
+                return o;
+            }
+            var seeds = [];
+            for (var i = 0; i < 40; i++) seeds.push(make(i / 40));
+            function curve() {
+                var c = [];
+                for (var k = 0; k <= K; k++) for (var i = 0; i < seeds.length; i++) c.push({ o: seeds[i], k: k });
+                return c;
+            }
+            function cutAt(c) {
+                for (var j = 0; j < c.length; j++) if (c[j].o.th[c[j].k * RPP] > TH_CUT) return j;
+                return c.length - 1;
+            }
+            for (var it = 0; it < 14; it++) {
+                var c = curve(), cut = cutAt(c), add = [];
+                for (var j = 0; j < Math.min(cut + 2, c.length - 1); j++) {
+                    var A = c[j], B = c[j + 1], ra = A.k * RPP, rb = B.k * RPP;
+                    if (Math.hypot(A.o.th[ra] - B.o.th[rb], (A.o.p[ra] - B.o.p[rb]) * sc) > TOL) {
+                        var u = ((A.o.u + (B.k > A.k ? 1 : B.o.u)) / 2) % 1;
+                        if (add.indexOf(u) < 0) add.push(u);
+                    }
+                }
+                if (!add.length || seeds.length + add.length > SEED_CAP) break;
+                add.forEach(function(u) { seeds.push(make(u)); });
+                seeds.sort(function(x, y) { return x.u - y.u; });
+            }
+            var cc = curve();
+            return { lu: lu, K: K, curve: cc.slice(0, cutAt(cc) + 1) };
+        }
+
+        function segCross(p1, p2, q1, q2) {   // parameters (s, t) where segment p1p2 meets q1q2, or null
+            var dx = p2[0] - p1[0], dy = p2[1] - p1[1], ex = q2[0] - q1[0], ey = q2[1] - q1[1];
+            var den = dx * ey - dy * ex;
+            if (den === 0) return null;
+            var fx = q1[0] - p1[0], fy = q1[1] - p1[1];
+            var s = (fx * ey - fy * ex) / den, t = (fx * dy - fy * dx) / den;
+            return s >= 0 && s < 1 && t >= 0 && t < 1 ? [s, t] : null;
+        }
+
+        // Intersections of W^u (polyline U) with W^s, which by the reversing symmetry (theta, p, t) -> (-theta, p, -t)
+        // is the mirror image of W^u. Neighbouring intersections along W^u that are also neighbours along W^s bound
+        // a lobe: W^u from one to the other, then W^s back. Lobe k sits between intersections k and k + 1.
+        function findLobes(U) {
+            var S = U.map(function(q) { return [-q[0], q[1]]; }), X = [];
+            for (var i = 0; i < U.length - 1; i++) {
+                var p1 = U[i], p2 = U[i + 1];
+                var xlo = Math.min(p1[0], p2[0]), xhi = Math.max(p1[0], p2[0]), ylo = Math.min(p1[1], p2[1]), yhi = Math.max(p1[1], p2[1]);
+                for (var j = 0; j < S.length - 1; j++) {
+                    var q1 = S[j], q2 = S[j + 1];
+                    if (Math.max(q1[0], q2[0]) < xlo || Math.min(q1[0], q2[0]) > xhi ||
+                        Math.max(q1[1], q2[1]) < ylo || Math.min(q1[1], q2[1]) > yhi) continue;
+                    var r = segCross(p1, p2, q1, q2);
+                    if (r) X.push({ ui: i + r[0], si: j + r[1], th: p1[0] + r[0] * (p2[0] - p1[0]), p: p1[1] + r[0] * (p2[1] - p1[1]) });
+                }
+            }
+            X.sort(function(a, b) { return a.ui - b.ui; });
+            var L = [];
+            for (var k = 0; k + 1 < X.length; k++) {
+                var a = X[k], b = X[k + 1], lo = Math.min(a.si, b.si), hi = Math.max(a.si, b.si);
+                var ok = X.every(function(x) { return !(x.si > lo && x.si < hi); });
+                if (!ok) { L.push(null); continue; }
+                var poly = [[a.th, a.p]];
+                for (i = Math.ceil(a.ui); i <= Math.floor(b.ui); i++) poly.push(U[i]);
+                poly.push([b.th, b.p]);
+                var sp = [];
+                for (j = Math.ceil(lo); j <= Math.floor(hi); j++) sp.push(S[j]);
+                if (b.si > a.si) sp.reverse();
+                poly = poly.concat(sp);
+                var A2 = 0;
+                for (i = 0; i < poly.length; i++) { var P = poly[i], Q = poly[(i + 1) % poly.length]; A2 += P[0] * Q[1] - Q[0] * P[1]; }
+                L.push({ k: k, poly: poly, area: A2 / 2 });
+            }
+            return { pips: X, lobes: L };
+        }
+
+        // Carry the region bounded by polygon `poly` for nP periods. The boundary is parametrised by s along the
+        // polygon; where neighbours drift more than GAP apart at any kept time, a point is inserted midway in s.
+        function flowRegion(poly, nP, alpha, eps, sc) {
+            var n = poly.length, nR = nP * RPP;
+            function at(s) {
+                var i = Math.floor(s), f = s - i, A = poly[i % n], B = poly[(i + 1) % n];
+                return [A[0] + f * (B[0] - A[0]), A[1] + f * (B[1] - A[1])];
+            }
+            function make(s) {
+                var q = at(s), o = { s: s, th: new Float64Array(nR + 1), p: new Float64Array(nR + 1) };
+                orbit(q[0], q[1], nP, alpha, eps, o.th, o.p);
+                return o;
+            }
+            var pts = poly.map(function(_, i) { return make(i); }), capped = false;
+            for (;;) {
+                var add = [];
+                for (var i = 0; i < pts.length; i++) {
+                    var a = pts[i], b = pts[(i + 1) % pts.length];
+                    for (var r = 0; r <= nR; r++) {
+                        if (Math.hypot(b.th[r] - a.th[r], (b.p[r] - a.p[r]) * sc) > GAP) {
+                            add.push(((a.s + (b.s < a.s ? b.s + n : b.s)) / 2) % n);
+                            break;
+                        }
+                    }
+                }
+                if (!add.length) break;
+                if (pts.length + add.length > FLOW_CAP) { capped = true; break; }
+                add.forEach(function(s) { pts.push(make(s)); });
+                pts.sort(function(x, y) { return x.s - y.s; });
+            }
+            return { pts: pts, nR: nR, capped: capped };
+        }
+
+        function area(pts, r) {   // shoelace, in (theta, p)
+            var A = 0, M = pts.length;
+            for (var i = 0; i < M; i++) {
+                var a = pts[i], b = pts[(i + 1) % M];
+                A += a.th[r] * b.p[r] - b.th[r] * a.p[r];
+            }
+            return Math.abs(A) / 2;
+        }
+        // </mf-core>
+
+        var FONT = '12px Lato, "Helvetica Neue", Helvetica, Arial, sans-serif';
+        var PM = { l: 52, r: 14, t: 8, b: 42 };
+        var STOPS = [[44, 62, 145], [31, 143, 180], [44, 162, 95], [230, 160, 26], [215, 48, 31]];
+        function palette(f) {
+            var x = Math.max(0, Math.min(1, f)) * (STOPS.length - 1), i = Math.min(Math.floor(x), STOPS.length - 2), u = x - i;
+            return STOPS[i].map(function(c, j) { return Math.round(c + u * (STOPS[i + 1][j] - c)); });
+        }
+        function rgb(c, a) { return a === undefined ? 'rgb(' + c.join(',') + ')' : 'rgba(' + c.join(',') + ',' + a + ')'; }
+        var COL_U = '#d62728', COL_S = '#1f77b4';                 // unstable red, stable blue
+        var FAM = [[240, 160, 48], [64, 168, 160]];               // the two lobe families: above / below the old separatrix
+
+        var st = { alpha: 2, eps: 1, N: 2, sel: null, sheets: true };
+        var man = null, U = null, lb = null, flow = null, kc = 0, playing = false;
+        var pb = -0.5, pt = 3.5, sc = 1;                           // p range of both panels; sc scales p to plot units
+
+        function setRange() {
+            pt = 2 * Math.sqrt(st.alpha) + 0.7; pb = -0.5;
+            sc = TWO_PI / (pt - pb);
+        }
+
+        var cv3 = document.getElementById('mf-3d'), cv2 = document.getElementById('mf-sos');
+        var statusEl = document.getElementById('mf-status');
+        var playBtn = document.getElementById('mf-play'), timeEl = document.getElementById('mf-time');
+        var timeVal = document.getElementById('mf-time-val');
+
+        // ================= 3D =================
+        // world: x = theta, y = drive phase (0 at the bottom, 2 pi at y = HT), z = p mapped onto [-pi, pi] (high p at the back)
+        var HT = 5;
+        function zOf(p) { return -((p - (pt + pb) / 2) * sc); }
+        var renderer = new THREE.WebGLRenderer({ canvas: cv3, antialias: true });
+        renderer.setPixelRatio(window.devicePixelRatio || 1);
+        renderer.setClearColor(0xffffff);
+        renderer.localClippingEnabled = true;
+        var scene = new THREE.Scene();
+        scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+        var sun = new THREE.DirectionalLight(0xffffff, 0.45);
+        sun.position.set(3, 8, 5);
+        scene.add(sun);
+        var camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
+        var camAz = 0.35, camEl = 0.42, CAM_DIST = 22;
+        function setView() {
+            var ty = HT / 2;
+            camera.position.set(CAM_DIST * Math.cos(camEl) * Math.sin(camAz), ty + CAM_DIST * Math.sin(camEl),
+                                CAM_DIST * Math.cos(camEl) * Math.cos(camAz));
+            camera.lookAt(0, ty, 0);
+        }
+        setView();
+        var CLIP = [new THREE.Plane(new THREE.Vector3(-1, 0, 0), Math.PI), new THREE.Plane(new THREE.Vector3(1, 0, 0), Math.PI),
+                    new THREE.Plane(new THREE.Vector3(0, 0, -1), Math.PI), new THREE.Plane(new THREE.Vector3(0, 0, 1), Math.PI)];
+        var world = new THREE.Group();
+        scene.add(world);
+        var objs = null;
+
+        function lineGeom(xyz) {
+            var g = new THREE.BufferGeometry();
+            g.setAttribute('position', new THREE.Float32BufferAttribute(xyz, 3));
+            return g;
+        }
+        function label(text, x, y, z, h, color, italic) {
+            var cv = document.createElement('canvas');
+            cv.width = 256; cv.height = 64;
+            var c = cv.getContext('2d');
+            c.font = italic ? 'italic 54px "Times New Roman", Times, serif' : '38px Lato, "Helvetica Neue", Arial, sans-serif';
+            c.fillStyle = color || '#000'; c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.fillText(text, 128, 32);
+            var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, transparent: true }));
+            sp.scale.set(4 * h, h, 1); sp.position.set(x, y, z); sp.renderOrder = 10;
+            world.add(sp);
+        }
+        function disposeWorld() {
+            world.traverse(function(o) {
+                if (o.geometry) o.geometry.dispose();
+                if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); }
+            });
+            world.clear();
+        }
+        function polyXYZ(poly, y) {    // a closed polygon in (theta, p) as world coordinates at height y
+            var out = new Float32Array(3 * poly.length);
+            poly.forEach(function(q, i) { out[3 * i] = q[0]; out[3 * i + 1] = y; out[3 * i + 2] = zOf(q[1]); });
+            return out;
+        }
+        function polyFill(poly, y) {   // triangulated polygon at height y
+            var contour = poly.map(function(q) { return new THREE.Vector2(q[0], q[1]); });
+            var tris = THREE.ShapeUtils.triangulateShape(contour, []);
+            var pos = new Float32Array(3 * contour.length), idx = [];
+            contour.forEach(function(q, i) { pos[3 * i] = q.x; pos[3 * i + 1] = y; pos[3 * i + 2] = zOf(q.y); });
+            tris.forEach(function(t) { idx.push(t[0], t[1], t[2]); });
+            var g = lineGeom(pos);
+            g.setIndex(idx);
+            return g;
+        }
+        function flowPoly(r) { return flow.pts.map(function(o) { return [o.th[r], o.p[r]]; }); }
+
+        // the manifold curves at drive phase j (of RPP): W^u from its sheet, W^s as the mirror of W^u at phase RPP - j
+        function manifoldAt(j, stable) {
+            return man.curve.map(function(e) {
+                var r = e.k * RPP + (stable ? RPP - j : j);
+                return [stable ? -e.o.th[r] : e.o.th[r], e.o.p[r]];
+            });
+        }
+
+        function sheetGeom(stable) {
+            var c = man.curve, M = c.length, pos = new Float32Array(3 * M * (RPP + 1));
+            for (var j = 0; j <= RPP; j++) {
+                var y = j / RPP * HT;
+                for (var i = 0; i < M; i++) {
+                    var r = c[i].k * RPP + (stable ? RPP - j : j), q = 3 * (j * M + i);
+                    pos[q] = stable ? -c[i].o.th[r] : c[i].o.th[r]; pos[q + 1] = y; pos[q + 2] = zOf(c[i].o.p[r]);
+                }
+            }
+            var idx = new Uint32Array(6 * (M - 1) * RPP), z = 0;
+            for (j = 0; j < RPP; j++) {
+                for (i = 0; i < M - 1; i++) {
+                    var a = j * M + i;
+                    idx[z++] = a; idx[z++] = a + 1; idx[z++] = a + 1 + M;
+                    idx[z++] = a; idx[z++] = a + 1 + M; idx[z++] = a + M;
+                }
+            }
+            var g = lineGeom(pos);
+            g.setIndex(new THREE.BufferAttribute(idx, 1));
+            g.computeVertexNormals();
+            return g;
+        }
+
+        function build3D() {
+            disposeWorld();
+            var P = Math.PI, N = st.N;
+            function addLine(xyz, color, loop, opts) {
+                var m = new THREE.LineBasicMaterial(Object.assign({ color: color, clippingPlanes: CLIP }, opts || {}));
+                var l = loop ? new THREE.LineLoop(lineGeom(xyz), m) : new THREE.Line(lineGeom(xyz), m);
+                world.add(l);
+                return l;
+            }
+
+            // frame
+            [0, HT].forEach(function(y) {
+                var pl = new THREE.Mesh(new THREE.PlaneGeometry(TWO_PI, TWO_PI),
+                    new THREE.MeshBasicMaterial({ color: 0x999999, transparent: true, opacity: 0.07, side: THREE.DoubleSide, depthWrite: false }));
+                pl.rotation.x = -Math.PI / 2; pl.position.y = y;
+                world.add(pl);
+                world.add(new THREE.LineLoop(lineGeom([-P, y, -P, P, y, -P, P, y, P, -P, y, P]), new THREE.LineBasicMaterial({ color: 0xaaaaaa })));
+            });
+            [[-P, -P], [P, -P], [P, P], [-P, P]].forEach(function(c) {
+                world.add(new THREE.Line(lineGeom([c[0], 0, c[1], c[0], HT, c[1]]), new THREE.LineBasicMaterial({ color: 0xcccccc })));
+            });
+            label('θ', 0, -0.45, P + 0.2, 0.5, '#000', true);
+            label('−π', -P, -0.4, P + 0.25, 0.3);
+            label('π', P, -0.4, P + 0.25, 0.3);
+            label('p', P + 0.45, -0.3, 0, 0.5, '#000', true);
+            label(pb.toFixed(1).replace('-', '−'), P + 0.5, -0.25, P, 0.3);
+            label(pt.toFixed(1), P + 0.5, -0.25, -P, 0.3);
+            world.add(new THREE.Line(lineGeom([-P, 0, P, -P, HT + 0.15, P]), new THREE.LineBasicMaterial({ color: 0x000000 })));
+            ['0', 'π/2', 'π', '3π/2', '2π'].forEach(function(lab, i) {
+                var y = i / 4 * HT;
+                world.add(new THREE.Line(lineGeom([-P, y, P, -P - 0.15, y, P + 0.15]), new THREE.LineBasicMaterial({ color: 0x000000 })));
+                label(lab, -P - 0.7, y, P + 0.3, 0.34);
+            });
+            label('2πt', -P - 0.2, HT + 0.45, P, 0.45, '#000', true);
+
+            // the saddle's periodic orbit: theta = +/- pi, p = 0 at every phase (the same orbit, on both walls)
+            [-P, P].forEach(function(x) {
+                var rod = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, HT, 10), new THREE.MeshBasicMaterial({ color: 0x000000 }));
+                rod.position.set(x, HT / 2, zOf(0));
+                world.add(rod);
+            });
+
+            if (!man) { objs = null; return; }
+
+            // manifold sheets, and the manifold curves on the bottom and top planes
+            var sheets = [false, true].map(function(stable) {
+                var m = new THREE.Mesh(sheetGeom(stable), new THREE.MeshLambertMaterial({ color: stable ? COL_S : COL_U,
+                    transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false, clippingPlanes: CLIP }));
+                m.renderOrder = 1;
+                world.add(m);
+                return m;
+            });
+            [0, HT].forEach(function(y) {
+                addLine(polyXYZ(U, y), COL_U);
+                addLine(polyXYZ(U.map(function(q) { return [-q[0], q[1]]; }), y), COL_S);
+            });
+
+            // all lobes, faintly, on both planes; the intersection points as dots
+            var chain = chainIndices();
+            lb.lobes.forEach(function(L) {
+                if (!L) return;
+                var fam = L.area > 0 ? 0 : 1, inChain = chain.indexOf(L.k) >= 0;
+                [0, HT].forEach(function(y) {
+                    var f = new THREE.Mesh(polyFill(L.poly, y), new THREE.MeshBasicMaterial({ color: rgb(FAM[fam]), transparent: true,
+                        opacity: inChain ? 0.5 : 0.28, side: THREE.DoubleSide, depthWrite: false, clippingPlanes: CLIP }));
+                    f.renderOrder = 2;
+                    world.add(f);
+                });
+            });
+            var pipG = new THREE.SphereGeometry(0.06, 10, 8), pipM = new THREE.MeshBasicMaterial({ color: 0x000000, clippingPlanes: CLIP });
+            lb.pips.forEach(function(x) {
+                [0, HT].forEach(function(y) {
+                    var d = new THREE.Mesh(pipG, pipM);
+                    d.position.set(x.th, y, zOf(x.p));
+                    world.add(d);
+                });
+            });
+
+            // the moving slice: manifold curves at the current phase, and the slice's frame
+            var movU = addLine(new Float32Array(3 * U.length), COL_U, false, { transparent: true, opacity: 0.9 });
+            var movS = addLine(new Float32Array(3 * U.length), COL_S, false, { transparent: true, opacity: 0.9 });
+            var slicePlane = new THREE.LineLoop(lineGeom([-P, 0, -P, P, 0, -P, P, 0, P, -P, 0, P]), new THREE.LineBasicMaterial({ color: 0x555555 }));
+            world.add(slicePlane);
+
+            if (!flow) { objs = { sheets: sheets, movU: movU, movS: movS, slicePlane: slicePlane }; return; }
+
+            // the selected lobe carried through the box: one tube per period, coloured by time
+            var pts = flow.pts, M = pts.length, tubes = [], tubeMeshes = [];
+            var tubeM = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.45,
+                side: THREE.DoubleSide, depthWrite: false, clippingPlanes: CLIP });
+            for (var per = 0; per < N; per++) {
+                var pos = new Float32Array(3 * M * (RPP + 1)), col = new Float32Array(3 * M * (RPP + 1));
+                for (var j = 0; j <= RPP; j++) {
+                    var r = per * RPP + j, c = palette((per + j / RPP) / N), y = j / RPP * HT;
+                    for (var i = 0; i < M; i++) {
+                        var q = 3 * (j * M + i);
+                        pos[q] = pts[i].th[r]; pos[q + 1] = y; pos[q + 2] = zOf(pts[i].p[r]);
+                        col[q] = c[0] / 255; col[q + 1] = c[1] / 255; col[q + 2] = c[2] / 255;
+                    }
+                }
+                var idx = new Uint32Array(6 * M * RPP), z = 0;
+                for (j = 0; j < RPP; j++) {
+                    for (i = 0; i < M; i++) {
+                        var a = j * M + i, b = j * M + (i + 1) % M;
+                        idx[z++] = a; idx[z++] = b; idx[z++] = b + M;
+                        idx[z++] = a; idx[z++] = b + M; idx[z++] = a + M;
+                    }
+                }
+                var g = lineGeom(pos);
+                g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+                g.setIndex(new THREE.BufferAttribute(idx, 1));
+                g.computeVertexNormals();
+                tubes.push(g);
+                var tm = new THREE.Mesh(g, tubeM);
+                tm.renderOrder = 3;
+                world.add(tm);
+                tubeMeshes.push(tm);
+            }
+            // the carried region at each section time, lifted onto the bottom or top plane as needed
+            var secs = [];
+            for (var n = 0; n <= N; n++) {
+                var cc = rgb(palette(n / N)), poly = flowPoly(n * RPP);
+                var f = new THREE.Mesh(polyFill(poly, 0), new THREE.MeshBasicMaterial({ color: cc, transparent: true, opacity: 0.7,
+                    side: THREE.DoubleSide, depthWrite: false, clippingPlanes: CLIP }));
+                f.renderOrder = 4;
+                world.add(f);
+                var l = addLine(polyXYZ(poly, 0), cc, true);
+                l.renderOrder = 5;
+                secs.push({ fill: f, line: l });
+            }
+            var sliceLine = addLine(new Float32Array(3 * M), 0x333333, true);
+            var sliceFill = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0x777777, transparent: true,
+                opacity: 0.5, side: THREE.DoubleSide, depthWrite: false, clippingPlanes: CLIP }));
+            sliceFill.renderOrder = 4;
+            world.add(sliceFill);
+
+            // the orbits of the two intersection points that bound the lobe, folded into the box
+            var a0 = lb.pips[st.sel], b0 = lb.pips[st.sel + 1], pipOrbits = [];
+            [a0, b0].forEach(function(x) {
+                var TH = new Float64Array(N * RPP + 1), V = new Float64Array(N * RPP + 1);
+                orbit(x.th, x.p, N, st.alpha, st.eps, TH, V);
+                var segs = [];
+                for (var per = 0; per < N; per++) {
+                    var xyz = new Float32Array(3 * (RPP + 1));
+                    for (var j = 0; j <= RPP; j++) { xyz[3 * j] = TH[per * RPP + j]; xyz[3 * j + 1] = j / RPP * HT; xyz[3 * j + 2] = zOf(V[per * RPP + j]); }
+                    segs.push(addLine(xyz, 0x000000));
+                }
+                pipOrbits.push(segs);
+            });
+
+            objs = { sheets: sheets, movU: movU, movS: movS, slicePlane: slicePlane, tubes: tubes, tubeMeshes: tubeMeshes,
+                     secs: secs, sliceLine: sliceLine, sliceFill: sliceFill, pipOrbits: pipOrbits };
+        }
+
+        function render3D() { renderer.render(scene, camera); }
+
+        // ================= 2D =================
+        function fit2D() {
+            var dpr = window.devicePixelRatio || 1, w = cv2.clientWidth, h = Math.round(w * 1.0);
+            cv2.style.height = h + 'px';
+            cv2.width = Math.round(w * dpr); cv2.height = Math.round(h * dpr);
+            cv2.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+            cv2._w = w; cv2._h = h;
+            cv3.style.height = h + 'px';
+            renderer.setSize(cv3.clientWidth, h, false);
+            camera.aspect = cv3.clientWidth / h;
+            camera.updateProjectionMatrix();
+        }
+        function box() { return { x0: PM.l, y0: PM.t, w: cv2._w - PM.l - PM.r, h: cv2._h - PM.t - PM.b }; }
+        function X(b, th) { return b.x0 + (th + Math.PI) / TWO_PI * b.w; }
+        function Y(b, p) { return b.y0 + (pt - p) / (pt - pb) * b.h; }
+
+        function path(ctx, b, poly, close) {
+            ctx.beginPath();
+            poly.forEach(function(q, i) { if (i) ctx.lineTo(X(b, q[0]), Y(b, q[1])); else ctx.moveTo(X(b, q[0]), Y(b, q[1])); });
+            if (close) ctx.closePath();
+        }
+
+        function chainIndices() {   // lobes the selected one visits: sel, sel + 2, ..., sel + 2N
+            var out = [];
+            if (st.sel === null) return out;
+            for (var n = 0; n <= st.N; n++) out.push(st.sel + 2 * n);
+            return out;
+        }
+
+        function draw2D() {
+            var ctx = cv2.getContext('2d'), b = box();
+            ctx.clearRect(0, 0, cv2._w, cv2._h);
+            ctx.save();
+            ctx.beginPath(); ctx.rect(b.x0, b.y0, b.w, b.h); ctx.clip();
+            ctx.lineJoin = 'round';
+
+            // the unperturbed separatrix, p = 2 sqrt(alpha) cos(theta / 2)
+            var sep = [];
+            for (var i = 0; i <= 200; i++) { var th = -Math.PI + TWO_PI * i / 200; sep.push([th, 2 * Math.sqrt(st.alpha) * Math.cos(th / 2)]); }
+            ctx.setLineDash([5, 4]); ctx.strokeStyle = '#999'; ctx.lineWidth = 1;
+            path(ctx, b, sep); ctx.stroke();
+            ctx.setLineDash([]);
+
+            if (man) {
+                var chain = chainIndices(), c = periodOf(kc).c, done = periodOf(kc).j === RPP;
+                lb.lobes.forEach(function(L) {
+                    if (!L) return;
+                    var fam = L.area > 0 ? 0 : 1, inChain = chain.indexOf(L.k) >= 0;
+                    path(ctx, b, L.poly, true);
+                    ctx.fillStyle = rgb(FAM[fam], inChain ? 0.55 : 0.3); ctx.fill();
+                    if (inChain) { ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.stroke(); }
+                });
+                ctx.lineWidth = 1.4;
+                ctx.strokeStyle = COL_U; path(ctx, b, U); ctx.stroke();
+                ctx.strokeStyle = COL_S; path(ctx, b, U.map(function(q) { return [-q[0], q[1]]; })); ctx.stroke();
+
+                // the carried lobe at each section time reached so far, dashed, on top of the lobe it lands on
+                if (flow) {
+                    var nMax = done ? c + 1 : c;
+                    for (var n = 0; n <= nMax && n <= st.N; n++) {
+                        ctx.setLineDash([5, 3]); ctx.strokeStyle = rgb(palette(n / st.N)); ctx.lineWidth = 2;
+                        path(ctx, b, flowPoly(n * RPP), true); ctx.stroke();
+                    }
+                    ctx.setLineDash([]);
+                }
+                lb.pips.forEach(function(x) {
+                    ctx.beginPath(); ctx.arc(X(b, x.th), Y(b, x.p), 3, 0, TWO_PI); ctx.fillStyle = '#000'; ctx.fill();
+                });
+                // lobe labels
+                ctx.font = '11px Lato, "Helvetica Neue", Helvetica, Arial, sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                lb.lobes.forEach(function(L) {
+                    if (!L) return;
+                    var cx = 0, cy = 0;
+                    L.poly.forEach(function(q) { cx += q[0]; cy += q[1]; });
+                    cx /= L.poly.length; cy /= L.poly.length;
+                    var off = L.area > 0 ? -14 : 14;
+                    ctx.fillStyle = '#333';
+                    ctx.fillText('L' + L.k, X(b, cx), Y(b, cy) + off);
+                });
+            }
+            // the saddle, on both edges
+            [-Math.PI, Math.PI].forEach(function(th) {
+                var x = X(b, th), y = Y(b, 0);
+                ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(x - 5, y - 5); ctx.lineTo(x + 5, y + 5); ctx.moveTo(x - 5, y + 5); ctx.lineTo(x + 5, y - 5); ctx.stroke();
+            });
+            ctx.restore();
+
+            // axes
+            ctx.strokeStyle = '#000'; ctx.lineWidth = 1;
+            ctx.strokeRect(b.x0, b.y0, b.w, b.h);
+            ctx.fillStyle = '#000'; ctx.font = FONT;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+            ['−π', '−π/2', '0', 'π/2', 'π'].forEach(function(lab, i) {
+                var x = b.x0 + i / 4 * b.w;
+                ctx.beginPath(); ctx.moveTo(x, b.y0 + b.h); ctx.lineTo(x, b.y0 + b.h + 4); ctx.stroke();
+                ctx.fillText(lab, x, b.y0 + b.h + 6);
+            });
+            ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+            for (var v = Math.ceil(pb); v <= Math.floor(pt); v++) {
+                var y = Y(b, v);
+                ctx.beginPath(); ctx.moveTo(b.x0 - 4, y); ctx.lineTo(b.x0, y); ctx.stroke();
+                ctx.fillText(String(v).replace('-', '−'), b.x0 - 6, y);
+            }
+            ctx.font = 'italic 15px "Times New Roman", serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+            ctx.fillText('θ', b.x0 + b.w / 2, cv2._h - 2);
+            ctx.save();
+            ctx.translate(14, b.y0 + b.h / 2); ctx.rotate(-Math.PI / 2);
+            ctx.textBaseline = 'middle';
+            ctx.fillText('p = θ̇', 0, 0);
+            ctx.restore();
+            // legend
+            ctx.font = FONT; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+            var lx = b.x0 + 10, ly = b.y0 + b.h - 46;
+            [[COL_U, 'unstable manifold'], [COL_S, 'stable manifold']].forEach(function(e, i) {
+                ctx.strokeStyle = e[0]; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(lx, ly + 16 * i); ctx.lineTo(lx + 22, ly + 16 * i); ctx.stroke();
+                ctx.fillStyle = '#000'; ctx.fillText(e[1], lx + 28, ly + 16 * i);
+            });
+            ctx.setLineDash([5, 4]); ctx.strokeStyle = '#999'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(lx, ly + 32); ctx.lineTo(lx + 22, ly + 32); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillText('separatrix at ε = 0', lx + 28, ly + 32);
+        }
+
+        // ================= time cursor and playback =================
+        function periodOf(k) {
+            var c = Math.floor(k / RPP), j = k - c * RPP;
+            if (c > 0 && j === 0) { c--; j = RPP; }
+            if (c >= st.N) { c = st.N - 1; j = RPP; }
+            return { c: c, j: j };
+        }
+        function phaseText(j) { var x = 2 * j / RPP; return x === 0 ? '0' : (x === 1 ? 'π' : x.toFixed(2) + 'π'); }
+        function maxK() { return flow ? flow.nR : 0; }
+
+        function setTime(k) {
+            kc = Math.max(0, Math.min(k, maxK()));
+            timeEl.value = kc;
+            timeVal.textContent = (kc / RPP).toFixed(2) + ' periods';
+            var pc = periodOf(kc), c = pc.c, j = pc.j, mid = j > 0 && j < RPP, done = j === RPP;
+            if (objs) {
+                objs.sheets.forEach(function(m) { m.visible = st.sheets; });
+                objs.slicePlane.visible = mid;
+                objs.slicePlane.position.y = j / RPP * HT;
+                [[objs.movU, false], [objs.movS, true]].forEach(function(e) {
+                    e[0].visible = mid;
+                    if (mid) {
+                        e[0].geometry.attributes.position.array.set(polyXYZ(manifoldAt(j, e[1]), j / RPP * HT));
+                        e[0].geometry.attributes.position.needsUpdate = true;
+                    }
+                });
+                if (objs.tubes) {
+                    var M = flow.pts.length;
+                    objs.tubes.forEach(function(g, per) { g.setDrawRange(0, per === c ? 6 * M * j : Infinity); });
+                    objs.tubeMeshes.forEach(function(m, per) { m.visible = per === c; });
+                    objs.secs.forEach(function(s, n) {
+                        var bottom = n === c, top = done && n === c + 1;
+                        s.fill.visible = s.line.visible = bottom || top;
+                        s.fill.position.y = s.line.position.y = top ? HT : 0;
+                    });
+                    objs.pipOrbits.forEach(function(segs) {
+                        segs.forEach(function(l, per) {
+                            l.visible = per === c;
+                            l.geometry.setDrawRange(0, j + 1);
+                        });
+                    });
+                    objs.sliceLine.visible = objs.sliceFill.visible = mid;
+                    if (mid) {
+                        var poly = flowPoly(kc), y = j / RPP * HT;
+                        objs.sliceLine.geometry.attributes.position.array.set(polyXYZ(poly, y));
+                        objs.sliceLine.geometry.attributes.position.needsUpdate = true;
+                        objs.sliceFill.geometry.dispose();
+                        objs.sliceFill.geometry = polyFill(poly, y);
+                    }
+                }
+            }
+            render3D();
+            draw2D();
+            status(c, j);
+        }
+
+        function status(c, j) {
+            if (!man) { statusEl.textContent = 'The saddle at θ = π is no longer hyperbolic for these parameters.'; return; }
+            if (st.eps === 0) {
+                statusEl.textContent = 'At ε = 0 the stable and unstable manifolds coincide: they are the separatrix, and there are no lobes. Turn ε up to split them.';
+                return;
+            }
+            if (!flow) {
+                statusEl.textContent = 'Found ' + lb.pips.length + ' intersection points but no clean lobe chain; try a larger ε.';
+                return;
+            }
+            var chain = chainIndices(), parts = [];
+            chain.forEach(function(k, n) {
+                var L = lb.lobes[k];
+                if (n * RPP <= kc || (n === c + 1 && j === RPP))
+                    parts.push('L' + k + (L ? ' ' + Math.abs(L.area).toFixed(4) : ' (beyond the plotted manifolds)') +
+                               ' / carried ' + area(flow.pts, n * RPP).toFixed(4));
+            });
+            var s = 'Lobe areas between the manifolds / area of the carried region: ' + parts.join(',  ') + '.';
+            if (j > 0 && j < RPP) s += '  Now (period ' + (c + 1) + ', 2πt = ' + phaseText(j) + '): ' + area(flow.pts, kc).toFixed(4) + '.';
+            s += '  λ_u = ' + man.lu.toFixed(2) + ' per period. Click a lobe to carry it instead.';
+            if (flow.capped) s += '  (Carried boundary under-resolved; areas approximate.)';
+            statusEl.textContent = s;
+        }
+
+        var lastTs = null, acc = 0, wait = 0, RING_MS = 45, HOLD_MS = 900;
+        function setPlaying(p) {
+            playing = p;
+            playBtn.innerHTML = p ? '<i class="fa fa-pause"></i> Pause' : '<i class="fa fa-play"></i> Play';
+            if (p) { lastTs = null; acc = 0; wait = RING_MS; requestAnimationFrame(tick); }
+        }
+        function tick(ts) {
+            if (!playing) return;
+            if (lastTs !== null) acc += ts - lastTs;
+            lastTs = ts;
+            if (acc >= wait) {
+                acc = 0;
+                setTime(kc + 1);
+                if (kc >= maxK()) { setPlaying(false); return; }
+                wait = kc % RPP === 0 ? HOLD_MS : RING_MS;
+            }
+            requestAnimationFrame(tick);
+        }
+
+        // ================= compute =================
+        function computeManifolds() {
+            setRange();
+            man = null; U = null; lb = { pips: [], lobes: [] };
+            var m = unstableManifold(st.alpha, st.eps, sc);
+            if (!m) return;
+            man = m;
+            U = m.curve.map(function(e) { return [e.o.th[e.k * RPP], e.o.p[e.k * RPP]]; });
+            if (st.eps > 0) lb = findLobes(U);
+            // keep the selection if it still names a lobe, else start near the left end of the chain
+            if (st.sel === null || !lb.lobes[st.sel]) {
+                st.sel = null;
+                for (var k = 0; k < lb.lobes.length; k++) if (lb.lobes[k]) { st.sel = k; break; }
+            }
+        }
+        function computeFlow() {
+            flow = null;
+            if (st.sel === null || !lb.lobes[st.sel]) return;
+            flow = flowRegion(lb.lobes[st.sel].poly, st.N, st.alpha, st.eps, sc);
+        }
+        function recompute(autoplay) {
+            setPlaying(false);
+            computeFlow();
+            build3D();
+            timeEl.max = Math.max(1, maxK());
+            timeEl.disabled = !maxK();
+            setTime(autoplay ? 0 : maxK());
+            if (autoplay) setPlaying(true);
+        }
+
+        var pending = false;
+        function schedule(manifoldsToo) {
+            if (manifoldsToo) pending = 'all';
+            else if (!pending) pending = 'flow';
+            if (schedule.raf) return;
+            schedule.raf = requestAnimationFrame(function() {
+                schedule.raf = null;
+                if (pending === 'all') computeManifolds();
+                pending = false;
+                recompute(false);
+            });
+        }
+
+        function bindRange(id, fmt, fn) {
+            var el = document.getElementById(id), out = document.getElementById(id + '-val');
+            function show() { out.textContent = fmt(parseFloat(el.value)); }
+            el.addEventListener('input', function() { show(); fn(parseFloat(el.value)); });
+            show();
+        }
+        bindRange('mf-alpha', function(x) { return x.toFixed(2); }, function(x) { st.alpha = x; schedule(true); });
+        bindRange('mf-eps', function(x) { return x.toFixed(2); }, function(x) { st.eps = x; schedule(true); });
+        bindRange('mf-periods', String, function(x) { st.N = x; schedule(false); });
+        timeEl.addEventListener('input', function() { setPlaying(false); setTime(parseInt(timeEl.value, 10)); });
+        playBtn.addEventListener('click', function() {
+            if (playing) { setPlaying(false); return; }
+            if (!maxK()) return;
+            if (kc >= maxK()) setTime(0);
+            setPlaying(true);
+        });
+        document.getElementById('mf-sheets').addEventListener('change', function(e) { st.sheets = e.target.checked; setTime(kc); });
+
+        function inside(poly, x, y) {
+            var c = false;
+            for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+                var a = poly[i], b = poly[j];
+                if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
+            }
+            return c;
+        }
+        cv2.addEventListener('click', function(e) {
+            if (!man) return;
+            var r = cv2.getBoundingClientRect(), b = box();
+            var x = e.clientX - r.left - b.x0, y = e.clientY - r.top - b.y0;
+            if (x < 0 || x > b.w || y < 0 || y > b.h) return;
+            var th = -Math.PI + x / b.w * TWO_PI, p = pt - y / b.h * (pt - pb);
+            for (var k = 0; k < lb.lobes.length; k++) {
+                if (lb.lobes[k] && inside(lb.lobes[k].poly, th, p)) { st.sel = k; recompute(true); return; }
+            }
+        });
+
+        var drag = null;
+        cv3.addEventListener('pointerdown', function(e) {
+            drag = { x: e.clientX, y: e.clientY };
+            cv3.setPointerCapture(e.pointerId);
+            cv3.style.cursor = 'grabbing';
+        });
+        cv3.addEventListener('pointermove', function(e) {
+            if (!drag) return;
+            camAz -= 0.008 * (e.clientX - drag.x);
+            camEl = Math.max(-0.25, Math.min(1.45, camEl + 0.008 * (e.clientY - drag.y)));
+            drag = { x: e.clientX, y: e.clientY };
+            setView();
+            render3D();
+        });
+        function endDrag() { drag = null; cv3.style.cursor = 'grab'; }
+        cv3.addEventListener('pointerup', endDrag);
+        cv3.addEventListener('pointercancel', endDrag);
+
+        window.addEventListener('resize', function() { fit2D(); render3D(); draw2D(); });
+        fit2D();
+        computeManifolds();
+        recompute(false);
+    })();
+    </script>
+    <!-- The homoclinic tangle as a Smale horseshoe. A curvilinear rectangle D near the saddle, bounded by W^s out to an
+         intersection point q and by W^u out to q' (with F^N(q') = q), is carried N periods. It is stretched along W^u,
+         taken once around the homoclinic loop, and comes back across D in two strips V0, V1: the images of two strips
+         H0, H1 of D. The 3D view folds the N periods into one drive period of extended phase space. -->
+    <script>
+    (function() {
+        // <hs-core> horseshoe construction, kept free of the page
+        var TWO_PI = 2 * Math.PI;
+        var STEPS = 40, RING = 2, RPP = STEPS / RING;
+        var TOL = 0.02, SEED_CAP = 1200, TH_CUT = 3.0;
+        var GRID_GAP = 0.04, TAU_CAP = 1600, N_SIG = 13;
+        var SIG_RANGE = [-0.15, 1.15], TAU_RANGE = [-0.15, 1.15];
+
+        var cb = Math.cbrt(2);
+        var w1 = 1 / (2 - cb), w0 = -cb / (2 - cb);
+        var C = [w1 / 2, (w0 + w1) / 2, (w0 + w1) / 2, w1 / 2];
+        var D = [w1, w0, w1];
+
+        function orbit(th, v, nP, alpha, eps, TH, V) {
+            var h = 1 / STEPS, r = 0;
+            if (TH) { TH[0] = th; V[0] = v; }
+            for (var n = 0; n < nP; n++) {
+                for (var s = 0; s < STEPS; s++) {
+                    var t = n + s * h;
+                    for (var i = 0; i < 3; i++) {
+                        th += C[i] * h * v;
+                        t += C[i] * h;
+                        v += D[i] * h * (-alpha * Math.sin(th) - eps * (Math.sin(th - TWO_PI * t) + Math.sin(th + TWO_PI * t)));
+                    }
+                    th += C[3] * h * v;
+                    if (TH && (s + 1) % RING === 0) { r++; TH[r] = th; V[r] = v; }
+                }
+            }
+            return [th, v];
+        }
+
+        // Upper branch of W^u of the saddle at (-pi, 0) on the section 2 pi t = 0 (as in the lobe section):
+        // a fundamental domain of seeds on the unstable eigenvector, iterated, refined where neighbours separate.
+        function unstableManifold(alpha, eps, sc) {
+            var x0 = -Math.PI, d = 1e-6;
+            var a = orbit(x0 + d, 0, 1, alpha, eps), b = orbit(x0, d, 1, alpha, eps);
+            var J00 = (a[0] - x0) / d, J01 = (b[0] - x0) / d, tr = J00 + b[1] / d;
+            if (!(tr > 2)) return null;
+            var lu = (tr + Math.sqrt(tr * tr - 4)) / 2;
+            var ev = [J01, lu - J00], nn = Math.hypot(ev[0], ev[1]);
+            ev = [ev[0] / nn, ev[1] / nn];
+            if (ev[1] < 0) ev = [-ev[0], -ev[1]];
+            var delta = 1e-5, K = Math.ceil(Math.log(3 / delta) / Math.log(lu)) + 6, nS = (K + 1) * RPP + 1;
+            function make(u) {
+                var s = delta * Math.pow(lu, u), o = { u: u, th: new Float64Array(nS), p: new Float64Array(nS) };
+                orbit(x0 + s * ev[0], s * ev[1], K + 1, alpha, eps, o.th, o.p);
+                return o;
+            }
+            var seeds = [];
+            for (var i = 0; i < 40; i++) seeds.push(make(i / 40));
+            function curve() {
+                var c = [];
+                for (var k = 0; k <= K; k++) for (var i = 0; i < seeds.length; i++) c.push({ o: seeds[i], k: k });
+                return c;
+            }
+            function cutAt(c) {
+                for (var j = 0; j < c.length; j++) if (c[j].o.th[c[j].k * RPP] > TH_CUT) return j;
+                return c.length - 1;
+            }
+            for (var it = 0; it < 14; it++) {
+                var c = curve(), cut = cutAt(c), add = [];
+                for (var j = 0; j < Math.min(cut + 2, c.length - 1); j++) {
+                    var A = c[j], B = c[j + 1], ra = A.k * RPP, rb = B.k * RPP;
+                    if (Math.hypot(A.o.th[ra] - B.o.th[rb], (A.o.p[ra] - B.o.p[rb]) * sc) > TOL) {
+                        var u = ((A.o.u + (B.k > A.k ? 1 : B.o.u)) / 2) % 1;
+                        if (add.indexOf(u) < 0) add.push(u);
+                    }
+                }
+                if (!add.length || seeds.length + add.length > SEED_CAP) break;
+                add.forEach(function(u) { seeds.push(make(u)); });
+                seeds.sort(function(x, y) { return x.u - y.u; });
+            }
+            var cc = curve();
+            return { lu: lu, K: K, curve: cc.slice(0, cutAt(cc) + 1) };
+        }
+
+        function segCross(p1, p2, q1, q2) {
+            var dx = p2[0] - p1[0], dy = p2[1] - p1[1], ex = q2[0] - q1[0], ey = q2[1] - q1[1];
+            var den = dx * ey - dy * ex;
+            if (den === 0) return null;
+            var fx = q1[0] - p1[0], fy = q1[1] - p1[1];
+            var s = (fx * ey - fy * ex) / den, t = (fx * dy - fy * dx) / den;
+            return s >= 0 && s < 1 && t >= 0 && t < 1 ? [s, t] : null;
+        }
+
+        // intersections of W^u (polyline U, from the saddle at -pi) with its mirror image W^s, ordered along W^u
+        function intersections(U) {
+            var S = U.map(function(q) { return [-q[0], q[1]]; }), X = [];
+            for (var i = 0; i < U.length - 1; i++) {
+                var p1 = U[i], p2 = U[i + 1];
+                var xlo = Math.min(p1[0], p2[0]), xhi = Math.max(p1[0], p2[0]), ylo = Math.min(p1[1], p2[1]), yhi = Math.max(p1[1], p2[1]);
+                for (var j = 0; j < S.length - 1; j++) {
+                    var q1 = S[j], q2 = S[j + 1];
+                    if (Math.max(q1[0], q2[0]) < xlo || Math.min(q1[0], q2[0]) > xhi ||
+                        Math.max(q1[1], q2[1]) < ylo || Math.min(q1[1], q2[1]) > yhi) continue;
+                    var r = segCross(p1, p2, q1, q2);
+                    if (r) X.push({ ui: i + r[0], si: j + r[1], th: p1[0] + r[0] * (p2[0] - p1[0]), p: p1[1] + r[0] * (p2[1] - p1[1]) });
+                }
+            }
+            X.sort(function(a, b) { return a.ui - b.ui; });
+            return X;
+        }
+
+        // A point along polyline `poly` (starting at the saddle) at fraction f of the arc length to parameter `end`
+        // (a fractional vertex index). f > 1 continues along the polyline; f < 0 is the point reflection through the
+        // saddle of the point at -f, which lies on the other branch, by the symmetry (theta, p) -> (-theta, -p).
+        function arcFn(poly, end, x) {
+            var cum = [0];
+            for (var i = 1; i < poly.length; i++) cum.push(cum[i - 1] + Math.hypot(poly[i][0] - poly[i - 1][0], poly[i][1] - poly[i - 1][1]));
+            var e = Math.floor(end), L = cum[e] + (end - e) * (cum[e + 1] - cum[e]);
+            function at(f) {
+                if (f < 0) { var q = at(-f); return [2 * x[0] - q[0], 2 * x[1] - q[1]]; }
+                var target = f * L, lo = 0, hi = cum.length - 1;
+                while (hi - lo > 1) { var m = (lo + hi) >> 1; if (cum[m] <= target) lo = m; else hi = m; }
+                var g = (target - cum[lo]) / Math.max(cum[hi] - cum[lo], 1e-12);
+                return [poly[lo][0] + g * (poly[hi][0] - poly[lo][0]), poly[lo][1] + g * (poly[hi][1] - poly[lo][1])];
+            }
+            return at;
+        }
+
+        // The horseshoe rectangle D, in coordinates centred on the saddle x* = (pi, 0):
+        //   D(sigma, tau) = Ws(sigma) + Wu(tau) - x*,
+        // where Ws runs along W^s from x* to the intersection q (sigma = 1) and Wu along W^u from x* to q' (tau = 1),
+        // and q' is the mirror image of q with F^N(q') = q. Returns null if the needed intersections are missing.
+        function horseshoeRect(U, X, N) {
+            var mid = -1;
+            X.forEach(function(x, k) { if (mid < 0 || Math.abs(x.th) < Math.abs(X[mid].th)) mid = k; });
+            var iq = mid + N, iq2 = mid - N;
+            if (mid < 0 || iq >= X.length || iq2 < 0) return null;
+            var xs = [Math.PI, 0];
+            var Wu = U.map(function(q) { return [q[0] + TWO_PI, q[1]]; });   // W^u leaving the saddle at theta = pi
+            var Ws = U.map(function(q) { return [-q[0], q[1]]; });           // W^s arriving at theta = pi
+            var fs = arcFn(Ws, X[iq].si, xs), fu = arcFn(Wu, X[iq2].ui, xs);
+            return {
+                q: [X[iq].th, X[iq].p], q2: [X[iq2].th + TWO_PI, X[iq2].p],
+                at: function(sig, tau) { var a = fs(sig), b = fu(tau); return [a[0] + b[0] - xs[0], a[1] + b[1] - xs[1]]; }
+            };
+        }
+
+        // Carry a grid over D for nP periods. sigma (along W^s, compressed by the flow) has N_SIG fixed lines;
+        // tau (along W^u, stretched) is refined: wherever neighbouring tau-lines drift more than GRID_GAP apart
+        // at any kept time, a line is inserted between them. Positions are stored for every kept sample.
+        function flowGrid(R, nP, alpha, eps, sc) {
+            var nR = nP * RPP, sig = [];
+            for (var i = 0; i < N_SIG; i++) sig.push(SIG_RANGE[0] + (SIG_RANGE[1] - SIG_RANGE[0]) * i / (N_SIG - 1));
+            function line(tau) {
+                var L = { tau: tau, th: [], p: [] };
+                sig.forEach(function(s) {
+                    var q = R.at(s, tau), TH = new Float32Array(nR + 1), V = new Float32Array(nR + 1);
+                    orbit(q[0], q[1], nP, alpha, eps, TH, V);
+                    L.th.push(TH); L.p.push(V);
+                });
+                return L;
+            }
+            var lines = [], capped = false;
+            for (i = 0; i < 25; i++) lines.push(line(TAU_RANGE[0] + (TAU_RANGE[1] - TAU_RANGE[0]) * i / 24));
+            for (;;) {
+                var add = [];
+                for (var j = 0; j + 1 < lines.length; j++) {
+                    var A = lines[j], B = lines[j + 1], far = false;
+                    for (i = 0; i < N_SIG && !far; i++) {
+                        var ta = A.th[i], tb = B.th[i], pa = A.p[i], pB = B.p[i];
+                        for (var r = 0; r <= nR; r++) {
+                            if (Math.hypot(tb[r] - ta[r], (pB[r] - pa[r]) * sc) > GRID_GAP) { far = true; break; }
+                        }
+                    }
+                    if (far) add.push((A.tau + B.tau) / 2);
+                }
+                if (!add.length) break;
+                if (lines.length + add.length > TAU_CAP) { capped = true; break; }
+                add.forEach(function(t) { lines.push(line(t)); });
+                lines.sort(function(x, y) { return x.tau - y.tau; });
+            }
+            return { sig: sig, lines: lines, nR: nR, capped: capped };
+        }
+
+        // the outline of D (or of its image at kept sample r) as a closed polygon: around the edge of the grid
+        function gridOutline(G, r) {
+            var L = G.lines, n = L.length, m = G.sig.length, out = [], i, j;
+            for (j = 0; j < n; j++) out.push([L[j].th[0][r], L[j].p[0][r]]);
+            for (i = 1; i < m; i++) out.push([L[n - 1].th[i][r], L[n - 1].p[i][r]]);
+            for (j = n - 2; j >= 0; j--) out.push([L[j].th[m - 1][r], L[j].p[m - 1][r]]);
+            for (i = m - 2; i > 0; i--) out.push([L[0].th[i][r], L[0].p[i][r]]);
+            return out;
+        }
+
+        function inside(poly, x, y) {
+            var c = false;
+            for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+                var a = poly[i], b = poly[j];
+                if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
+            }
+            return c;
+        }
+        function wrapC(x) { return ((x % TWO_PI) + TWO_PI) % TWO_PI; }   // angle into [0, 2 pi), the saddle-centred range
+
+        // Cells of the grid whose four corners all land back in D after the full nP periods: the strips H (in D) whose
+        // images are the strips V = F^N(H) in D. Each cell is tagged 0 (the strip by W^s, tau near 0) or 1 (tau near 1).
+        function returningCells(G) {
+            var D0 = gridOutline(G, 0), r = G.nR, L = G.lines, m = G.sig.length, tag = [];
+            for (var j = 0; j + 1 < L.length; j++) {
+                var row = [];
+                for (var i = 0; i + 1 < m; i++) {
+                    var ok = [[j, i], [j + 1, i], [j, i + 1], [j + 1, i + 1]].every(function(c) {
+                        return inside(D0, wrapC(L[c[0]].th[c[1]][r]), L[c[0]].p[c[1]][r]);
+                    });
+                    row.push(ok ? (L[j].tau < 0.5 ? 0 : 1) : -1);
+                }
+                tag.push(row);
+            }
+            return tag;
+        }
+
+        function cellArea(G, j, i, r) {   // area of grid cell (j, i) at kept sample r (shoelace on its four corners)
+            var L = G.lines, P = [[L[j].th[i][r], L[j].p[i][r]], [L[j + 1].th[i][r], L[j + 1].p[i][r]],
+                                  [L[j + 1].th[i + 1][r], L[j + 1].p[i + 1][r]], [L[j].th[i + 1][r], L[j].p[i + 1][r]]], A = 0;
+            for (var k = 0; k < 4; k++) A += P[k][0] * P[(k + 1) % 4][1] - P[(k + 1) % 4][0] * P[k][1];
+            return Math.abs(A) / 2;
+        }
+        // </hs-core>
+
+        var FONT = '12px Lato, "Helvetica Neue", Helvetica, Arial, sans-serif';
+        var PM = { l: 52, r: 14, t: 8, b: 42 };
+        var COL_U = '#d62728', COL_S = '#1f77b4';
+        var STRIP = [[230, 85, 13], [117, 107, 177]];      // H0/V0 orange, H1/V1 purple
+        function rgb(c, a) { return a === undefined ? 'rgb(' + c.join(',') + ')' : 'rgba(' + c.join(',') + ',' + a + ')'; }
+        function base(f) {                                  // the rest of D, light to dark grey-blue across tau
+            var a = [214, 226, 238], b = [92, 120, 150], u = Math.max(0, Math.min(1, f));
+            return a.map(function(c, j) { return Math.round(c + u * (b[j] - c)); });
+        }
+
+        var st = { alpha: 2, eps: 1, N: 1, sheets: false, sos: false };
+        var man = null, U = null, X = null, R = null, G = null, tag = null, kc = 0, playing = false, msg = '';
+        var pt = 3.5, sc = 1, kRange = [0, 0];
+
+        var cv3 = document.getElementById('hs-3d'), cv2 = document.getElementById('hs-sos');
+        var statusEl = document.getElementById('hs-status');
+        var playBtn = document.getElementById('hs-play'), timeEl = document.getElementById('hs-time');
+        var timeVal = document.getElementById('hs-time-val');
+
+        // saddle-centred angle: theta_c = theta mod 2 pi in [0, 2 pi), saddle at pi; the 3D x coordinate is theta_c - pi
+        function tauNorm(t) { return (t - TAU_RANGE[0]) / (TAU_RANGE[1] - TAU_RANGE[0]); }
+
+        // ================= 3D =================
+        var HT = 5;
+        function zOf(p) { return -p * Math.PI / pt; }
+        var renderer = new THREE.WebGLRenderer({ canvas: cv3, antialias: true });
+        renderer.setPixelRatio(window.devicePixelRatio || 1);
+        renderer.setClearColor(0xffffff);
+        renderer.localClippingEnabled = true;
+        var scene = new THREE.Scene();
+        scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+        var sun = new THREE.DirectionalLight(0xffffff, 0.4);
+        sun.position.set(3, 8, 5);
+        scene.add(sun);
+        var camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
+        var camAz = 0.35, camEl = 0.42, CAM_DIST = 22;
+        function setView() {
+            var ty = HT / 2;
+            camera.position.set(CAM_DIST * Math.cos(camEl) * Math.sin(camAz), ty + CAM_DIST * Math.sin(camEl),
+                                CAM_DIST * Math.cos(camEl) * Math.cos(camAz));
+            camera.lookAt(0, ty, 0);
+        }
+        setView();
+        var CLIP = [new THREE.Plane(new THREE.Vector3(-1, 0, 0), Math.PI), new THREE.Plane(new THREE.Vector3(1, 0, 0), Math.PI),
+                    new THREE.Plane(new THREE.Vector3(0, 0, -1), Math.PI), new THREE.Plane(new THREE.Vector3(0, 0, 1), Math.PI)];
+        var world = new THREE.Group();
+        scene.add(world);
+        var objs = null;
+
+        function lineGeom(xyz) {
+            var g = new THREE.BufferGeometry();
+            g.setAttribute('position', new THREE.Float32BufferAttribute(xyz, 3));
+            return g;
+        }
+        function label(text, x, y, z, h, color, italic) {
+            var cv = document.createElement('canvas');
+            cv.width = 256; cv.height = 64;
+            var c = cv.getContext('2d');
+            c.font = italic ? 'italic 54px "Times New Roman", Times, serif' : '38px Lato, "Helvetica Neue", Arial, sans-serif';
+            c.fillStyle = color || '#000'; c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.fillText(text, 128, 32);
+            var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, transparent: true }));
+            sp.scale.set(4 * h, h, 1); sp.position.set(x, y, z); sp.renderOrder = 10;
+            world.add(sp);
+        }
+        function disposeWorld() {
+            world.traverse(function(o) {
+                if (o.geometry) o.geometry.dispose();
+                if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); }
+            });
+            world.clear();
+        }
+        // (theta, p) in unwrapped original coordinates -> world, at height y (x = theta_c - pi, before any 2 pi copy shift)
+        function polyXYZ(poly, y) {
+            var out = new Float32Array(3 * poly.length);
+            poly.forEach(function(q, i) { out[3 * i] = q[0] - Math.PI; out[3 * i + 1] = y; out[3 * i + 2] = zOf(q[1]); });
+            return out;
+        }
+
+        // the four manifold branches on the section, in original theta (W^u leaves the saddle at pi going right)
+        function branches() {
+            var wu = U.map(function(q) { return [q[0] + TWO_PI, q[1]]; });
+            var ws = U.map(function(q) { return [-q[0], q[1]]; });
+            var refl = function(q) { return [TWO_PI - q[0], -q[1]]; };     // (theta, p) -> (-theta, -p) about the saddle
+            return [[wu, COL_U], [ws, COL_S], [wu.map(refl), COL_U], [ws.map(refl), COL_S]];
+        }
+
+        function sheetGeom(stable) {   // upper W^u (or W^s, its mirror at the reversed phase) over one period
+            var c = man.curve, M = c.length, pos = new Float32Array(3 * M * (RPP + 1));
+            for (var j = 0; j <= RPP; j++) {
+                var y = j / RPP * HT;
+                for (var i = 0; i < M; i++) {
+                    var r = c[i].k * RPP + (stable ? RPP - j : j), q = 3 * (j * M + i), th = c[i].o.th[r];
+                    pos[q] = stable ? -th - Math.PI : th + Math.PI; pos[q + 1] = y; pos[q + 2] = zOf(c[i].o.p[r]);
+                }
+            }
+            var idx = new Uint32Array(6 * (M - 1) * RPP), z = 0;
+            for (j = 0; j < RPP; j++) {
+                for (i = 0; i < M - 1; i++) {
+                    var a = j * M + i;
+                    idx[z++] = a; idx[z++] = a + 1; idx[z++] = a + 1 + M;
+                    idx[z++] = a; idx[z++] = a + 1 + M; idx[z++] = a + M;
+                }
+            }
+            var g = lineGeom(pos);
+            g.setIndex(new THREE.BufferAttribute(idx, 1));
+            g.computeVertexNormals();
+            return g;
+        }
+
+        // grid cells as flat-coloured triangles: positions at kept sample r on height y, written into `out`
+        function cellPositions(r, y, out) {
+            var L = G.lines, m = G.sig.length, z = 0;
+            for (var j = 0; j + 1 < L.length; j++) {
+                for (var i = 0; i + 1 < m; i++) {
+                    var c = [[j, i], [j + 1, i], [j + 1, i + 1], [j, i + 1]].map(function(e) {
+                        return [L[e[0]].th[e[1]][r] - Math.PI, zOf(L[e[0]].p[e[1]][r])];
+                    });
+                    [0, 1, 2, 0, 2, 3].forEach(function(k) { out[z++] = c[k][0]; out[z++] = y; out[z++] = c[k][1]; });
+                }
+            }
+            return out;
+        }
+        function cellColor(j, i) {
+            var t = tag[j][i];
+            return t >= 0 ? STRIP[t] : base(tauNorm((G.lines[j].tau + G.lines[j + 1].tau) / 2));
+        }
+        function cellColors() {
+            var L = G.lines, m = G.sig.length, out = new Float32Array(18 * (L.length - 1) * (m - 1)), z = 0;
+            for (var j = 0; j + 1 < L.length; j++) {
+                for (var i = 0; i + 1 < m; i++) {
+                    var c = cellColor(j, i);
+                    for (var k = 0; k < 6; k++) { out[z++] = c[0] / 255; out[z++] = c[1] / 255; out[z++] = c[2] / 255; }
+                }
+            }
+            return out;
+        }
+        function cellGeom(r, y) {
+            var nCell = (G.lines.length - 1) * (G.sig.length - 1);
+            var g = lineGeom(cellPositions(r, y, new Float32Array(18 * nCell)));
+            g.setAttribute('color', new THREE.Float32BufferAttribute(cellColors(), 3));
+            return g;
+        }
+
+        // tau for each point of gridOutline(G, r), in the same order, to colour the tube walls
+        function outlineTau() {
+            var L = G.lines, n = L.length, m = G.sig.length, out = [], i, j;
+            for (j = 0; j < n; j++) out.push(L[j].tau);
+            for (i = 1; i < m; i++) out.push(L[n - 1].tau);
+            for (j = n - 2; j >= 0; j--) out.push(L[j].tau);
+            for (i = m - 2; i > 0; i--) out.push(L[0].tau);
+            return out;
+        }
+
+        // a point from each strip whose orbit is drawn: the middle sigma-line, at the middle of the strip in tau
+        function stripSeeds() {
+            var mid = Math.floor((G.sig.length - 1) / 2), out = [null, null];
+            [0, 1].forEach(function(t) {
+                var js = [];
+                tag.forEach(function(row, j) { if (row[mid] === t) js.push(j); });
+                if (js.length) out[t] = js[Math.floor(js.length / 2)];
+            });
+            return out.map(function(j) { return j === null ? null : { j: j, i: mid }; });
+        }
+
+        function build3D() {
+            disposeWorld();
+            var P = Math.PI, N = st.N;
+            [0, HT].forEach(function(y) {
+                var pl = new THREE.Mesh(new THREE.PlaneGeometry(TWO_PI, TWO_PI),
+                    new THREE.MeshBasicMaterial({ color: 0x999999, transparent: true, opacity: 0.07, side: THREE.DoubleSide, depthWrite: false }));
+                pl.rotation.x = -Math.PI / 2; pl.position.y = y;
+                world.add(pl);
+                world.add(new THREE.LineLoop(lineGeom([-P, y, -P, P, y, -P, P, y, P, -P, y, P]), new THREE.LineBasicMaterial({ color: 0xaaaaaa })));
+            });
+            [[-P, -P], [P, -P], [P, P], [-P, P]].forEach(function(c) {
+                world.add(new THREE.Line(lineGeom([c[0], 0, c[1], c[0], HT, c[1]]), new THREE.LineBasicMaterial({ color: 0xcccccc })));
+            });
+            label('θ', 0, -0.45, P + 0.2, 0.5, '#000', true);
+            label('0', -P, -0.4, P + 0.25, 0.3);
+            label('π', 0, -0.4, P + 0.25, 0.3);
+            label('2π', P, -0.4, P + 0.25, 0.3);
+            label('p', P + 0.45, -0.3, 0, 0.5, '#000', true);
+            label('−' + pt.toFixed(1), P + 0.5, -0.25, P, 0.3);
+            label(pt.toFixed(1), P + 0.5, -0.25, -P, 0.3);
+            world.add(new THREE.Line(lineGeom([-P, 0, P, -P, HT + 0.15, P]), new THREE.LineBasicMaterial({ color: 0x000000 })));
+            ['0', 'π/2', 'π', '3π/2', '2π'].forEach(function(lab, i) {
+                var y = i / 4 * HT;
+                world.add(new THREE.Line(lineGeom([-P, y, P, -P - 0.15, y, P + 0.15]), new THREE.LineBasicMaterial({ color: 0x000000 })));
+                label(lab, -P - 0.7, y, P + 0.3, 0.34);
+            });
+            label('2πt', -P - 0.2, HT + 0.45, P, 0.45, '#000', true);
+            var rod = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, HT, 10), new THREE.MeshBasicMaterial({ color: 0x000000 }));
+            rod.position.set(0, HT / 2, zOf(0));
+            world.add(rod);
+            var slicePlane = new THREE.LineLoop(lineGeom([-P, 0, -P, P, 0, -P, P, 0, P, -P, 0, P]), new THREE.LineBasicMaterial({ color: 0x555555 }));
+            world.add(slicePlane);
+            if (!G) { objs = null; return; }
+
+            // ---- shared geometries and materials ----
+            var mat = function(o) { return Object.assign({ clippingPlanes: CLIP }, o); };
+            var sheetGs = [sheetGeom(false), sheetGeom(true)];
+            var sheetMs = [COL_U, COL_S].map(function(c) {
+                return new THREE.MeshLambertMaterial(mat({ color: c, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false }));
+            });
+            var curveGs = [], curveMs = [];
+            branches().forEach(function(b) {
+                [0, HT].forEach(function(y) { curveGs.push(lineGeom(polyXYZ(b[0], y))); curveMs.push(new THREE.LineBasicMaterial(mat({ color: b[1] }))); });
+            });
+            var outline0 = gridOutline(G, 0);
+            var dGs = [0, HT].map(function(y) { return lineGeom(polyXYZ(outline0, y)); });
+            var dM = new THREE.LineBasicMaterial(mat({ color: 0x000000 }));
+
+            var oTau = outlineTau(), Mo = oTau.length, tubeGs = [];
+            for (var per = 0; per < N; per++) {
+                var pos = new Float32Array(3 * Mo * (RPP + 1)), col = new Float32Array(3 * Mo * (RPP + 1));
+                for (var j = 0; j <= RPP; j++) {
+                    var ol = gridOutline(G, per * RPP + j), y = j / RPP * HT;
+                    for (var i = 0; i < Mo; i++) {
+                        var q = 3 * (j * Mo + i), c = base(tauNorm(oTau[i]));
+                        pos[q] = ol[i][0] - Math.PI; pos[q + 1] = y; pos[q + 2] = zOf(ol[i][1]);
+                        col[q] = c[0] / 255; col[q + 1] = c[1] / 255; col[q + 2] = c[2] / 255;
+                    }
+                }
+                var idx = new Uint32Array(6 * Mo * RPP), z = 0;
+                for (j = 0; j < RPP; j++) {
+                    for (i = 0; i < Mo; i++) {
+                        var a = j * Mo + i, b = j * Mo + (i + 1) % Mo;
+                        idx[z++] = a; idx[z++] = b; idx[z++] = b + Mo;
+                        idx[z++] = a; idx[z++] = b + Mo; idx[z++] = a + Mo;
+                    }
+                }
+                var tg = lineGeom(pos);
+                tg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+                tg.setIndex(new THREE.BufferAttribute(idx, 1));
+                tg.computeVertexNormals();
+                tubeGs.push(tg);
+            }
+            var tubeM = new THREE.MeshLambertMaterial(mat({ vertexColors: true, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }));
+
+            var secGs = [];
+            for (var n = 0; n <= N; n++) secGs.push(cellGeom(n * RPP, 0));
+            var cellM = new THREE.MeshBasicMaterial(mat({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.9, depthWrite: false }));
+            var sliceG = cellGeom(0, 0);
+
+            // orbits of one point from each strip, folded into the box
+            var seeds = stripSeeds(), trajGs = [], trajMs = [];
+            seeds.forEach(function(s, t) {
+                var segs = [];
+                if (s) {
+                    var TH = G.lines[s.j].th[s.i], V = G.lines[s.j].p[s.i];
+                    for (var per = 0; per < N; per++) {
+                        var xyz = new Float32Array(3 * (RPP + 1));
+                        for (var j = 0; j <= RPP; j++) { xyz[3 * j] = TH[per * RPP + j] - Math.PI; xyz[3 * j + 1] = j / RPP * HT; xyz[3 * j + 2] = zOf(V[per * RPP + j]); }
+                        segs.push(lineGeom(xyz));
+                    }
+                }
+                trajGs.push(segs);
+                trajMs.push(new THREE.LineBasicMaterial(mat({ color: rgb(STRIP[t]) })));
+            });
+
+            // ---- one copy per 2 pi shift that can reach the box ----
+            var copies = [];
+            for (var k = kRange[0]; k <= kRange[1]; k++) {
+                var g = new THREE.Group();
+                g.position.x = -TWO_PI * k;
+                var cp = { sheets: [], tubes: [], secs: [], trajs: [] };
+                sheetGs.forEach(function(sg, i) { var m = new THREE.Mesh(sg, sheetMs[i]); m.renderOrder = 1; g.add(m); cp.sheets.push(m); });
+                curveGs.forEach(function(cg, i) { g.add(new THREE.Line(cg, curveMs[i])); });
+                dGs.forEach(function(dg) { var l = new THREE.LineLoop(dg, dM); l.renderOrder = 6; g.add(l); });
+                tubeGs.forEach(function(tg) { var m = new THREE.Mesh(tg, tubeM); m.renderOrder = 2; g.add(m); cp.tubes.push(m); });
+                secGs.forEach(function(sg) { var m = new THREE.Mesh(sg, cellM); m.renderOrder = 3; g.add(m); cp.secs.push(m); });
+                cp.slice = new THREE.Mesh(sliceG, cellM); cp.slice.renderOrder = 3; g.add(cp.slice);
+                trajGs.forEach(function(segs, t) {
+                    cp.trajs.push(segs.map(function(sg) { var l = new THREE.Line(sg, trajMs[t]); l.renderOrder = 5; g.add(l); return l; }));
+                });
+                world.add(g);
+                copies.push(cp);
+            }
+            objs = { copies: copies, tubeGs: tubeGs, trajGs: trajGs, sliceG: sliceG, slicePlane: slicePlane, Mo: Mo };
+        }
+
+        function render3D() { renderer.render(scene, camera); }
+
+        // ================= 2D =================
+        function fit2D() {
+            var dpr = window.devicePixelRatio || 1, w = cv2.clientWidth, h = Math.round(w * 1.0);
+            cv2.style.height = h + 'px';
+            cv2.width = Math.round(w * dpr); cv2.height = Math.round(h * dpr);
+            cv2.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+            cv2._w = w; cv2._h = h;
+            cv3.style.height = h + 'px';
+            renderer.setSize(cv3.clientWidth, h, false);
+            camera.aspect = cv3.clientWidth / h;
+            camera.updateProjectionMatrix();
+        }
+        function box() { return { x0: PM.l, y0: PM.t, w: cv2._w - PM.l - PM.r, h: cv2._h - PM.t - PM.b }; }
+        function X2(b, th) { return b.x0 + th / TWO_PI * b.w; }          // th is theta_c, in [0, 2 pi) for the box
+        function Y2(b, p) { return b.y0 + (pt - p) / (2 * pt) * b.h; }
+
+        function shifts(lo, hi) {   // 2 pi shifts k with [lo - 2 pi k, hi - 2 pi k] meeting [0, 2 pi]
+            var out = [];
+            for (var k = Math.ceil((lo - TWO_PI) / TWO_PI); k <= Math.floor(hi / TWO_PI); k++) out.push(k);
+            return out;
+        }
+        function pathAll(ctx, b, poly, close) {   // a polyline in unwrapped theta, drawn at every 2 pi copy
+            var lo = Infinity, hi = -Infinity;
+            poly.forEach(function(q) { lo = Math.min(lo, q[0]); hi = Math.max(hi, q[0]); });
+            shifts(lo, hi).forEach(function(k) {
+                ctx.beginPath();
+                poly.forEach(function(q, i) { var x = X2(b, q[0] - TWO_PI * k), y = Y2(b, q[1]); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+                if (close) ctx.closePath();
+                ctx.stroke();
+            });
+        }
+        // the grid's cells at kept sample r, the strip cells with opacity alphaStrip and the rest with alphaRest;
+        // returns each strip's centre (mean of its cell corners, theta wrapped into [0, 2 pi)) for labelling
+        function drawCells(ctx, b, r, alphaRest, alphaStrip) {
+            var L = G.lines, m = G.sig.length, cen = [[0, 0, 0], [0, 0, 0]];
+            for (var j = 0; j + 1 < L.length; j++) {
+                for (var i = 0; i + 1 < m; i++) {
+                    var c = [[j, i], [j + 1, i], [j + 1, i + 1], [j, i + 1]].map(function(e) { return [L[e[0]].th[e[1]][r], L[e[0]].p[e[1]][r]]; });
+                    var t = tag[j][i], lo = Math.min(c[0][0], c[1][0], c[2][0], c[3][0]), hi = Math.max(c[0][0], c[1][0], c[2][0], c[3][0]);
+                    if (t >= 0) { cen[t][0] += wrapC(c[0][0]); cen[t][1] += c[0][1]; cen[t][2]++; }
+                    ctx.fillStyle = t >= 0 ? rgb(STRIP[t], alphaStrip) : rgb(cellColor(j, i), alphaRest);
+                    ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 0.6;
+                    shifts(lo, hi).forEach(function(k) {
+                        ctx.beginPath();
+                        c.forEach(function(q, n) { var x = X2(b, q[0] - TWO_PI * k), y = Y2(b, q[1]); if (n) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+                        ctx.closePath(); ctx.fill(); ctx.stroke();
+                    });
+                }
+            }
+            return cen.map(function(e) { return e[2] ? [e[0] / e[2], e[1] / e[2]] : null; });
+        }
+
+        function stripLabel(ctx, b, at, text, color, dx) {
+            if (!at) return;
+            var x = X2(b, at[0]) + dx, y = Y2(b, at[1]);
+            ctx.font = 'bold 13px Lato, "Helvetica Neue", Helvetica, Arial, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.strokeText(text, x, y);
+            ctx.fillStyle = color; ctx.fillText(text, x, y);
+        }
+
+        function draw2D() {
+            var ctx = cv2.getContext('2d'), b = box();
+            ctx.clearRect(0, 0, cv2._w, cv2._h);
+            ctx.save();
+            ctx.beginPath(); ctx.rect(b.x0, b.y0, b.w, b.h); ctx.clip();
+            ctx.lineJoin = 'round';
+            // separatrices at eps = 0, from p^2/2 - alpha cos(theta) = alpha: p = +/- 2 sqrt(alpha) |cos(theta / 2)|,
+            // through the saddle (pi, 0) and highest over the stable equilibrium at theta = 0, 2 pi
+            ctx.setLineDash([5, 4]); ctx.strokeStyle = '#999'; ctx.lineWidth = 1;
+            [1, -1].forEach(function(s) {
+                var sep = [];
+                for (var i = 0; i <= 200; i++) { var th = TWO_PI * i / 200; sep.push([th, s * 2 * Math.sqrt(st.alpha) * Math.abs(Math.cos(th / 2))]); }
+                pathAll(ctx, b, sep);
+            });
+            ctx.setLineDash([]);
+            if (man) {
+                ctx.lineWidth = 1.2;
+                branches().forEach(function(br) { ctx.strokeStyle = br[1]; pathAll(ctx, b, br[0]); });
+            }
+            var deep = G && lev >= 2 && cz && cz.done;
+            if (deep) {
+                // iteration lev >= 2: the return counts of every pixel of D
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(cantorImage(lev), b.x0, b.y0, cz.W, cz.H);
+                ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5;
+                pathAll(ctx, b, gridOutline(G, 0), true);
+            } else if (G) {
+                var pc = periodOf(kc), nDone = pc.j === RPP ? pc.c + 1 : pc.c;
+                // D with its strips H0, H1: solid on its own, a faint tint once an image is drawn over it
+                var hc = drawCells(ctx, b, 0, nDone ? 0.25 : 0.55, nDone ? 0.3 : 1), vc = null;
+                if (nDone > 0) vc = drawCells(ctx, b, nDone * RPP, 0.55, 1);     // its latest image F^n(D)
+                ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5;
+                pathAll(ctx, b, gridOutline(G, 0), true);
+                ['₀', '₁'].forEach(function(s, t) {
+                    stripLabel(ctx, b, hc[t], 'H' + s, rgb(STRIP[t]), t ? 0 : -16);
+                    if (nDone === st.N && vc) stripLabel(ctx, b, vc[t], 'V' + s, rgb(STRIP[t]), t ? 0 : 16);
+                });
+            }
+            drawSOS(ctx, b);
+            if (G) {
+                // q and q'
+                ctx.font = 'italic 14px "Times New Roman", serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+                [[R.q, 'q'], [R.q2, 'q′']].forEach(function(e) {
+                    var th = e[0][0], x = X2(b, ((th % TWO_PI) + TWO_PI) % TWO_PI), y = Y2(b, e[0][1]);
+                    ctx.beginPath(); ctx.arc(x, y, 3.5, 0, TWO_PI); ctx.fillStyle = '#000'; ctx.fill();
+                    ctx.fillText(e[1], x + 5, y - 3);
+                });
+            }
+            var sx = X2(b, Math.PI), sy = Y2(b, 0);
+            ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(sx - 5, sy - 5); ctx.lineTo(sx + 5, sy + 5); ctx.moveTo(sx - 5, sy + 5); ctx.lineTo(sx + 5, sy - 5); ctx.stroke();
+            ctx.restore();
+
+            ctx.strokeStyle = '#000'; ctx.lineWidth = 1;
+            ctx.strokeRect(b.x0, b.y0, b.w, b.h);
+            ctx.fillStyle = '#000'; ctx.font = FONT;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+            ['0', 'π/2', 'π', '3π/2', '2π'].forEach(function(lab, i) {
+                var x = b.x0 + i / 4 * b.w;
+                ctx.beginPath(); ctx.moveTo(x, b.y0 + b.h); ctx.lineTo(x, b.y0 + b.h + 4); ctx.stroke();
+                ctx.fillText(lab, x, b.y0 + b.h + 6);
+            });
+            ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+            for (var v = Math.ceil(-pt); v <= Math.floor(pt); v++) {
+                var y = Y2(b, v);
+                ctx.beginPath(); ctx.moveTo(b.x0 - 4, y); ctx.lineTo(b.x0, y); ctx.stroke();
+                ctx.fillText(String(v).replace('-', '−'), b.x0 - 6, y);
+            }
+            ctx.font = 'italic 15px "Times New Roman", serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+            ctx.fillText('θ', b.x0 + b.w / 2, cv2._h - 2);
+            ctx.save();
+            ctx.translate(14, b.y0 + b.h / 2); ctx.rotate(-Math.PI / 2);
+            ctx.textBaseline = 'middle';
+            ctx.fillText('p = θ̇', 0, 0);
+            ctx.restore();
+            // legend
+            ctx.font = FONT; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+            var items = [[COL_U, 'unstable manifold', 'line'], [COL_S, 'stable manifold', 'line'], ['#999', 'separatrix at ε = 0', 'dash'],
+                         ['#000', 'rectangle D', 'line']];
+            if (st.sos && sosPts) items.push(['rgb(80,80,80)', 'orbit from beside the saddle', 'dot'], ['rgb(44,140,70)', 'other orbits', 'dot']);
+            if (deep) {
+                items.push([[rgb(lighten(STRIP[0])), rgb(lighten(STRIP[1]))], 'in D for the next ' + lev + ' returns', 'box2'],
+                           [[rgb(STRIP[0]), rgb(STRIP[1])], 'in D for the previous ' + lev, 'box2'], ['#000', 'both', 'box']);
+            } else items.push([rgb(STRIP[0]), 'H₀ → V₀', 'box'], [rgb(STRIP[1]), 'H₁ → V₁', 'box']);
+            var lx = b.x0 + 10, ly = b.y0 + b.h - 14 - 16 * (items.length - 1);    // bottom left: D sits at the top
+            ctx.fillStyle = 'rgba(255,255,255,0.8)';
+            ctx.fillRect(lx - 4, ly - 10, 200, 16 * items.length + 4);
+            items.forEach(function(e, i) {
+                var yy = ly + 16 * i;
+                if (e[2] === 'dot') { ctx.fillStyle = e[0]; for (var d = 0; d < 4; d++) ctx.fillRect(lx + 3 + 5 * d, yy - 1, 2, 2); }
+                else if (e[2] === 'dash') {
+                    ctx.setLineDash([5, 4]); ctx.strokeStyle = e[0]; ctx.lineWidth = 1;
+                    ctx.beginPath(); ctx.moveTo(lx, yy); ctx.lineTo(lx + 22, yy); ctx.stroke(); ctx.setLineDash([]);
+                }
+                else if (e[2] === 'line') { ctx.strokeStyle = e[0]; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(lx, yy); ctx.lineTo(lx + 22, yy); ctx.stroke(); }
+                else if (e[2] === 'box2') { ctx.fillStyle = e[0][0]; ctx.fillRect(lx + 4, yy - 5, 7, 10); ctx.fillStyle = e[0][1]; ctx.fillRect(lx + 11, yy - 5, 7, 10); }
+                else { ctx.fillStyle = e[0]; ctx.fillRect(lx + 4, yy - 5, 14, 10); }
+                ctx.fillStyle = '#000'; ctx.fillText(e[1], lx + 28, yy);
+            });
+        }
+
+        // ================= surface of section overlay =================
+        // One long orbit started beside the saddle explores the chaotic sea that the tangle lives in; a fan of shorter
+        // orbits started on theta = 0 (through the stable equilibrium) traces the regular curves and islands, paler.
+        var sosPts = null, SOS_CHAOS = 12000, SOS_REG = 40, SOS_REG_N = 300;
+        function computeSOS() {
+            var a = st.alpha, e = st.eps, chaos = new Float32Array(2 * SOS_CHAOS), reg = new Float32Array(2 * SOS_REG * SOS_REG_N);
+            var q = [Math.PI + 1e-3, 1e-3], n, i;
+            for (n = 0; n < SOS_CHAOS; n++) { q = orbit(q[0], q[1], 1, a, e); chaos[2 * n] = wrapC(q[0]); chaos[2 * n + 1] = q[1]; }
+            for (i = 0; i < SOS_REG; i++) {
+                q = [0, -pt + 2 * pt * (i + 0.5) / SOS_REG];
+                for (n = 0; n < SOS_REG_N; n++) {
+                    q = orbit(q[0], q[1], 1, a, e);
+                    var k = 2 * (i * SOS_REG_N + n);
+                    reg[k] = wrapC(q[0]); reg[k + 1] = q[1];
+                }
+            }
+            sosPts = { chaos: chaos, reg: reg };
+        }
+        function drawSOS(ctx, b) {
+            if (!st.sos || !sosPts) return;
+            [[sosPts.reg, 'rgba(44,140,70,0.45)'], [sosPts.chaos, 'rgba(80,80,80,0.45)']].forEach(function(e) {
+                var P = e[0];
+                ctx.fillStyle = e[1];
+                for (var k = 0; k < P.length; k += 2) ctx.fillRect(X2(b, P[k]) - 0.6, Y2(b, P[k + 1]) - 0.6, 1.2, 1.2);
+            });
+        }
+
+        // ================= the Cantor set: return counts on a pixel grid over D =================
+        // Every pixel of D is followed forward under F^N until it leaves D (up to MMAX returns), and backward the same way.
+        // Backward orbits use the reversing symmetry R(theta, p) = (-theta, p): F^-1 = R F R, so the backward orbit of x is
+        // R applied to the forward orbit of R x. After lev iterations, the points with >= lev forward returns form the
+        // strips that stay in D, those with >= lev backward returns the strips that have been in D (the images of D kept
+        // in D), and their overlap shrinks towards the invariant Cantor set. The symbol of a return is how many times the
+        // orbit went around the cylinder on the way (0: it stayed by the saddle; 1: once around the homoclinic loop).
+        var MMAX = 8, lev = 0, cz = null;
+        function lighten(c) { return c.map(function(v) { return Math.round(255 + (v - 255) * 0.35); }); }
+        function startCantor() {
+            if (cz && cz.timer) clearTimeout(cz.timer);
+            cz = null;
+            if (!G) return;
+            var b = box(), W = Math.round(b.w), H = Math.round(b.h), hx = TWO_PI / W, hy = 2 * pt / H;
+            var out = gridOutline(G, 0), mask = new Uint8Array(W * H), iy, ix, k;
+            for (iy = 0; iy < H; iy++) {                 // fill D's outline, row by row
+                var y = pt - (iy + 0.5) * hy, xs = [];
+                for (var i = 0, j = out.length - 1; i < out.length; j = i++) {
+                    var a = out[i], c = out[j];
+                    if ((a[1] > y) !== (c[1] > y)) xs.push(a[0] + (c[0] - a[0]) * (y - a[1]) / (c[1] - a[1]));
+                }
+                xs.sort(function(u, v) { return u - v; });
+                for (k = 0; k + 1 < xs.length; k += 2)
+                    for (ix = Math.max(0, Math.ceil(xs[k] / hx - 0.5)); ix < W && (ix + 0.5) * hx < xs[k + 1]; ix++) mask[iy * W + ix] = 1;
+            }
+            var z = { W: W, H: H, hx: hx, hy: hy, mask: mask, row: 0, done: false, img: {},
+                      fw: new Uint8Array(W * H), bw: new Uint8Array(W * H), fs: new Uint8Array(W * H), bs: new Uint8Array(W * H) };
+            cz = z;
+            var N = st.N, alpha = st.alpha, eps = st.eps, ptz = pt;
+            function inD(th, p) {
+                var jx = Math.floor(wrapC(th) / hx), jy = Math.floor((ptz - p) / hy);
+                return jx < W && jy >= 0 && jy < H && mask[jy * W + jx] === 1;
+            }
+            function run(th0, p0, sgn, outC, outS, k) {   // sgn 1: forward; -1: backward through R
+                var th = sgn * th0, p = p0, c = 0;
+                while (c < MMAX) {
+                    var q = orbit(th, p, N, alpha, eps), thr;
+                    th = q[0]; p = q[1]; thr = sgn * th;
+                    if (c === 0) outS[k] = Math.floor(thr / TWO_PI) !== 0 ? 1 : 0;
+                    if (!inD(thr, p)) break;
+                    c++;
+                }
+                outC[k] = c;
+            }
+            function slice() {
+                if (cz !== z) return;
+                var t0 = performance.now();
+                while (z.row < H && performance.now() - t0 < 30) {
+                    var jy = z.row++, p = ptz - (jy + 0.5) * hy;
+                    for (var jx = 0; jx < W; jx++) {
+                        var kk = jy * W + jx;
+                        if (!mask[kk]) continue;
+                        run((jx + 0.5) * hx, p, 1, z.fw, z.fs, kk);
+                        run((jx + 0.5) * hx, p, -1, z.bw, z.bs, kk);
+                    }
+                }
+                if (z.row < H) {
+                    z.timer = setTimeout(slice, 0);
+                    if (lev >= 2) status();
+                    return;
+                }
+                z.counts = [];                            // pixels per level: [stay, came, both]
+                for (var L = 0; L <= MMAX; L++) {
+                    var n = [0, 0, 0];
+                    for (var kk2 = 0; kk2 < W * H; kk2++) {
+                        if (!mask[kk2]) continue;
+                        var f = z.fw[kk2] >= L, g = z.bw[kk2] >= L;
+                        if (f) n[0]++; if (g) n[1]++; if (f && g) n[2]++;
+                    }
+                    z.counts.push(n);
+                }
+                z.done = true;
+                if (lev >= 2) { draw2D(); status(); }
+            }
+            z.timer = setTimeout(slice, 0);
+        }
+        function cantorImage(L) {
+            if (cz.img[L]) return cz.img[L];
+            var cv = document.createElement('canvas');
+            cv.width = cz.W; cv.height = cz.H;
+            var c = cv.getContext('2d'), im = c.createImageData(cz.W, cz.H), d = im.data, BASE = [226, 232, 240];
+            for (var k = 0; k < cz.W * cz.H; k++) {
+                if (!cz.mask[k]) continue;
+                var f = cz.fw[k] >= L, g = cz.bw[k] >= L;
+                var col = f && g ? [0, 0, 0] : g ? STRIP[cz.bs[k]] : f ? lighten(STRIP[cz.fs[k]]) : BASE;
+                d[4 * k] = col[0]; d[4 * k + 1] = col[1]; d[4 * k + 2] = col[2]; d[4 * k + 3] = 255;
+            }
+            c.putImageData(im, 0, 0);
+            return (cz.img[L] = cv);
+        }
+
+        // ================= time =================
+        function periodOf(k) {
+            var c = Math.floor(k / RPP), j = k - c * RPP;
+            if (c > 0 && j === 0) { c--; j = RPP; }
+            if (c >= st.N) { c = st.N - 1; j = RPP; }
+            return { c: c, j: j };
+        }
+        function maxK() { return G ? G.nR : 0; }
+
+        function setTime(k) {
+            kc = Math.max(0, Math.min(k, maxK()));
+            if (kc < maxK()) lev = 0;                    // iteration count: 0 before F^N is complete, 1 at its end, more by clicking
+            else if (lev < 1) lev = 1;
+            timeEl.value = kc;
+            timeVal.textContent = (kc / RPP).toFixed(2) + ' periods';
+            if (objs) {
+                var pc = periodOf(kc), c = pc.c, j = pc.j, mid = j > 0 && j < RPP, done = j === RPP, Mo = objs.Mo;
+                objs.tubeGs.forEach(function(g, per) { g.setDrawRange(0, per === c ? 6 * Mo * j : Infinity); });
+                objs.trajGs.forEach(function(segs) { segs.forEach(function(g, per) { g.setDrawRange(0, per === c ? j + 1 : Infinity); }); });
+                objs.slicePlane.visible = mid;
+                objs.slicePlane.position.y = j / RPP * HT;
+                if (mid) {
+                    cellPositions(kc, j / RPP * HT, objs.sliceG.attributes.position.array);
+                    objs.sliceG.attributes.position.needsUpdate = true;
+                }
+                objs.copies.forEach(function(cp) {
+                    cp.sheets.forEach(function(m) { m.visible = st.sheets; });
+                    cp.tubes.forEach(function(m, per) { m.visible = per === c; });
+                    cp.secs.forEach(function(m, n) {
+                        var bottom = n === c, top = done && n === c + 1;
+                        m.visible = bottom || top;
+                        m.position.y = top ? HT : 0;
+                    });
+                    cp.trajs.forEach(function(segs) { segs.forEach(function(l, per) { l.visible = per === c; }); });
+                    cp.slice.visible = mid;
+                });
+            }
+            render3D();
+            draw2D();
+            status();
+            updateButtons();
+        }
+
+        function status() {
+            if (msg) { statusEl.textContent = msg; return; }
+            if (lev >= 2) { statusDeep(); return; }
+            var pc = periodOf(kc), nDone = pc.j === RPP ? pc.c + 1 : pc.c, A = [[0, 0], [0, 0]], AD = [0, 0];
+            tag.forEach(function(row, j) {
+                row.forEach(function(t, i) {
+                    var a0 = cellArea(G, j, i, 0), aN = cellArea(G, j, i, G.nR);
+                    AD[0] += a0; AD[1] += aN;
+                    if (t >= 0) { A[t][0] += a0; A[t][1] += aN; }
+                });
+            });
+            var s = 'Showing D and F' + (nDone > 1 ? sup(nDone) : '') + (nDone ? '(D)' : '') + '. ';
+            if (!nDone) s = 'Showing D. ';
+            s += 'After ' + st.N + (st.N === 1 ? ' period' : ' periods') + ', the orange strip H₀ (area ' + A[0][0].toFixed(4) +
+                 ') lands on V₀ (area ' + A[0][1].toFixed(4) + ') and the purple strip H₁ (' + A[1][0].toFixed(4) + ') on V₁ (' +
+                 A[1][1].toFixed(4) + '); the rest of D (total ' + AD[0].toFixed(3) + ' → ' + AD[1].toFixed(3) + ') leaves it. λ_u = ' + man.lu.toFixed(2) + ' per period.';
+            if (G.capped) s += '  (Grid under-resolved; the image is approximate.)';
+            statusEl.textContent = s;
+        }
+        function sup(n) { return String(n).split('').map(function(d) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]; }).join(''); }
+        function statusDeep() {
+            var Fn = 'F' + (st.N > 1 ? sup(st.N) : '');
+            if (!cz || !cz.done) {
+                statusEl.textContent = 'Iteration ' + lev + ': following every pixel of D forward and backward under ' + Fn + ' … ' +
+                    (cz ? Math.round(100 * cz.row / cz.H) : 0) + '%';
+                return;
+            }
+            var a = cz.hx * cz.hy, n = cz.counts[lev], n1 = cz.counts[lev - 1];
+            var s = 'Iteration ' + lev + ' of ' + Fn + '. Light: stays in D for the next ' + lev + ' returns (area ' + (n[0] * a).toFixed(3) +
+                '). Dark: has been in D for the previous ' + lev + ', i.e. the image of D after ' + lev + ' iterations, trimmed to D (area ' +
+                (n[1] * a).toFixed(3) + '). Black: both (area ' + (n[2] * a).toFixed(4) + '), closing in on the Cantor set of orbits ' +
+                'that stay in D forever. Orange stays by the saddle, purple goes once around the loop.';
+            if (lev >= 3 && n[2] >= 30 && n[2] > 0.85 * n1[2])
+                s += ' Part of the black set has stopped shrinking: it is an island around a stable periodic orbit inside D, ' +
+                     'whose orbits never leave. The real tangle is not a perfect horseshoe there; larger ε removes it.';
+            else if (n[2] < 0.5 * n1[2] && n[2] < 40)
+                s += ' The pieces are now about a pixel wide, so further iterations will lose detail.';
+            statusEl.textContent = s;
+        }
+
+        // "Next iteration" applies the horseshoe map F^N once: the first time it animates the flow through the N periods,
+        // after that it shows one more level of the Cantor construction
+        var lastTs = null, acc = 0, target = 0, RING_MS = 50;
+        function updateButtons() { playBtn.disabled = playing || !G || lev >= MMAX; }
+        function setPlaying(p) {
+            playing = p;
+            updateButtons();
+            if (p) { lastTs = null; acc = 0; requestAnimationFrame(tick); }
+        }
+        function tick(ts) {
+            if (!playing) return;
+            if (lastTs !== null) acc += ts - lastTs;
+            lastTs = ts;
+            if (acc >= RING_MS) {
+                acc = 0;
+                setTime(kc + 1);
+                if (kc >= target) { setPlaying(false); return; }
+            }
+            requestAnimationFrame(tick);
+        }
+
+        // ================= compute =================
+        function compute() {
+            setPlaying(false);
+            pt = 2 * Math.sqrt(st.alpha) + 0.7;
+            sc = Math.PI / pt;
+            man = null; G = null; msg = '';
+            man = unstableManifold(st.alpha, st.eps, sc);
+            if (!man) { msg = 'The saddle at θ = π is no longer hyperbolic for these parameters.'; }
+            else {
+                U = man.curve.map(function(e) { return [e.o.th[e.k * RPP], e.o.p[e.k * RPP]]; });
+                if (st.eps === 0) msg = 'At ε = 0 the stable and unstable manifolds coincide, so there is no tangle and no horseshoe. Turn ε up.';
+                else {
+                    X = intersections(U);
+                    R = horseshoeRect(U, X, st.N);
+                    if (!R) msg = 'Not enough intersection points to build the rectangle for ' + st.N + ' periods; try fewer periods or other α, ε.';
+                    else {
+                        G = flowGrid(R, st.N, st.alpha, st.eps, sc);
+                        tag = returningCells(G);
+                        // widen the p range if D reaches past it (the large rectangle at N = 1)
+                        gridOutline(G, 0).forEach(function(q) { pt = Math.max(pt, Math.abs(q[1]) + 0.25); });
+                    }
+                }
+            }
+            var lo = Infinity, hi = -Infinity;
+            if (G) G.lines.forEach(function(L) { L.th.forEach(function(TH) { for (var r = 0; r < TH.length; r++) { lo = Math.min(lo, TH[r]); hi = Math.max(hi, TH[r]); } }); });
+            // the four branches: W^u at theta + 2 pi and its reflection at -theta; W^s at -theta and its reflection at theta + 2 pi
+            if (U) U.forEach(function(q) { lo = Math.min(lo, -q[0]); hi = Math.max(hi, q[0] + TWO_PI); });
+            // world x = theta - pi - 2 pi k must reach [-pi, pi]
+            kRange = isFinite(lo) ? [Math.ceil((lo - TWO_PI) / TWO_PI), Math.floor(hi / TWO_PI)] : [0, 0];
+            build3D();
+            timeEl.max = Math.max(1, maxK());
+            timeEl.disabled = !maxK();
+            sosPts = null;
+            if (st.sos) computeSOS();
+            lev = 0;
+            setTime(0);
+            startCantor();
+        }
+
+        var raf = null;
+        function schedule() {
+            if (raf) return;
+            raf = requestAnimationFrame(function() { raf = null; compute(); });
+        }
+        function bindRange(id, fmt, fn) {
+            var el = document.getElementById(id), out = document.getElementById(id + '-val');
+            function show() { out.textContent = fmt(parseFloat(el.value)); }
+            el.addEventListener('input', function() { show(); fn(parseFloat(el.value)); });
+            show();
+        }
+        bindRange('hs-alpha', function(x) { return x.toFixed(2); }, function(x) { st.alpha = x; schedule(); });
+        bindRange('hs-eps', function(x) { return x.toFixed(2); }, function(x) { st.eps = x; schedule(); });
+        bindRange('hs-periods', String, function(x) { st.N = x; schedule(); });
+        timeEl.addEventListener('input', function() { setPlaying(false); setTime(parseInt(timeEl.value, 10)); });
+        playBtn.addEventListener('click', function() {
+            if (playing || !G || lev >= MMAX) return;
+            if (lev === 0) { target = maxK(); setPlaying(true); return; }
+            lev++;
+            draw2D(); status(); updateButtons();
+        });
+        document.getElementById('hs-reset').addEventListener('click', function() { setPlaying(false); setTime(0); });
+        document.getElementById('hs-sheets').addEventListener('change', function(e) { st.sheets = e.target.checked; setTime(kc); });
+        document.getElementById('hs-sos-on').addEventListener('change', function(e) {
+            st.sos = e.target.checked;
+            if (st.sos && !sosPts) computeSOS();
+            draw2D();
+        });
+
+        var drag = null;
+        cv3.addEventListener('pointerdown', function(e) {
+            drag = { x: e.clientX, y: e.clientY };
+            cv3.setPointerCapture(e.pointerId);
+            cv3.style.cursor = 'grabbing';
+        });
+        cv3.addEventListener('pointermove', function(e) {
+            if (!drag) return;
+            camAz -= 0.008 * (e.clientX - drag.x);
+            camEl = Math.max(-0.25, Math.min(1.45, camEl + 0.008 * (e.clientY - drag.y)));
+            drag = { x: e.clientX, y: e.clientY };
+            setView();
+            render3D();
+        });
+        function endDrag() { drag = null; cv3.style.cursor = 'grab'; }
+        cv3.addEventListener('pointerup', endDrag);
+        cv3.addEventListener('pointercancel', endDrag);
+
+        window.addEventListener('resize', function() {
+            fit2D(); render3D();
+            if (!cz || cz.W !== Math.round(box().w) || cz.H !== Math.round(box().h)) startCantor();   // the pixel grid follows the plot
+            draw2D(); status();
+        });
+        fit2D();
+        compute();
     })();
     </script>
 
