@@ -122,6 +122,17 @@
         .sv-panel h4 { margin:0 0 4px; height:32px; line-height:32px; white-space:nowrap; }
         .sv-panel canvas, .sv-bead { display:block; width:100%; }
         .sv-area { font-variant-numeric:tabular-nums; }
+        .la-panel { flex:1 1 0; min-width:0; max-width:760px; text-align:center; }
+        .la-ball-panel { flex:none; width:170px; text-align:center; }
+        .la-panel h4, .la-ball-panel h4 { margin:0 0 4px; height:32px; line-height:32px; white-space:nowrap; }
+        .la-panel canvas, .la-ball-panel canvas { display:block; width:100%; }
+        .la-controls { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px 24px; margin:14px 0 8px; }
+        .pa-wide { flex:3 1 0; max-width:900px; }
+        .pa-side { flex:2 1 0; max-width:560px; }
+        @media (max-width:767px) {
+            .la-ball-panel { align-self:center; }
+            .la-panel { width:100%; }
+        }
         .rot-stage { display:flex; flex-direction:column; align-items:center; padding:0 16px; margin-bottom:30px; color:#000; font-size:20px; line-height:1.35; }
         .rot-view { display:block; width:min(960px, 100%, calc((100vh - 230px) * 4 / 3)); aspect-ratio:4/3; touch-action:none; }
         .rot-controls { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px 16px; margin:8px 0; }
@@ -231,6 +242,72 @@
                 </p>
             </div>
         </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <hr class="section-heading-spacer">
+                <div class="clearfix"></div>
+                <h2 class="section-heading">Least Action: Which Path Does the Ball Take?</h2>
+                <p class="lead">A ball leaves the ground at $t = 0$ and lands again at $t = T = 2$ s. Many paths link these two events. Try the parabolas $z(t) = 4h\,t(T - t)/T^2$, which peak at height $h$, and watch the energy $E = \tfrac12 m\dot z^2 + mgz$ as the ball moves along each one.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="rt-stage">
+        <div class="rt-row">
+            <div class="la-ball-panel">
+                <h4>Ball</h4>
+                <canvas id="la-ball"></canvas>
+            </div>
+            <div class="la-panel">
+                <h4>Height $z(t)$</h4>
+                <canvas id="la-z" style="cursor:crosshair"></canvas>
+            </div>
+        </div>
+        <div class="la-controls">
+            <button type="button" class="btn btn-default" id="la-clear"><i class="fa fa-trash"></i> Clear</button>
+        </div>
+        <div class="wp-hint">Click the height plot to send the ball along the path through that point. $m = 1$ kg, $g = 9.8$ m/s&sup2;, played in real time.</div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <hr class="section-heading-spacer">
+                <div class="clearfix"></div>
+                <h2 class="section-heading">Least Action: Where Do the Phasors Add Up?</h2>
+                <p class="lead">Each path contributes a phasor $e^{iS/\hbar}$, where $S = \int_0^T \left(\tfrac12 m\dot z^2 - mgz\right)dt$ is its action. For the paths above, $S(h) = \frac{8m}{3T}h^2 - \frac{2mgT}{3}h$. Split the curve into segments, give each one the phasor for the action at its center, and add them head to tail. Since $S$ is tens of J&middot;s and $\hbar \approx 10^{-34}$ J&middot;s, the phase jumps wildly from one segment to the next, unless you zoom in very far.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="rt-stage">
+        <div class="rt-row">
+            <div class="la-panel pa-wide">
+                <h4>Action $S(h)$</h4>
+                <canvas id="pa-s" style="cursor:zoom-in; touch-action:none; user-select:none"></canvas>
+            </div>
+            <div class="la-panel pa-side">
+                <h4>Sum of the phasors $e^{iS/\hbar}$</h4>
+                <canvas id="pa-sum"></canvas>
+            </div>
+        </div>
+        <div class="la-controls">
+            <label class="rt-n">Zoom toward the $\hbar$ scale
+                <input type="range" id="pa-log" min="0" max="1" step="0.001" value="0" style="width:280px; flex:none">
+                <span class="rt-time-val" id="pa-log-val" style="min-width:10em; text-align:left"></span>
+            </label>
+            <label class="rt-check"><input type="checkbox" id="pa-fixed">Fixed scale</label>
+        </div>
+        <div class="la-controls">
+            <button type="button" class="btn btn-default" id="pa-add"><i class="fa fa-play"></i> Add up the 100 phasors</button>
+            <button type="button" class="btn btn-default" id="pa-all"><i class="fa fa-play"></i> Add up all <span id="pa-all-n"></span> phasors over the whole curve</button>
+            <button type="button" class="btn btn-default" id="pa-out"><i class="fa fa-search-minus"></i> Zoom out</button>
+        </div>
+        <div class="dp2-status" id="pa-status" style="max-width:1100px; margin:6px auto 0"></div>
+        <div class="wp-hint">Drag across the action plot to magnify that stretch of the curve, or click to magnify 3&times;. Then slide toward the $\hbar$ scale, where the window is only a few turns of the phase wide; it goes no further, since in a narrower window every phasor would point the same way. A window holding the minimum zooms in on it. With fixed scale, the dashed circle is the length the sum would reach if every phasor pointed the same way.</div>
     </div>
 
     <div class="container">
@@ -1132,6 +1209,699 @@
 
     <!-- Bootstrap Core JavaScript -->
     <script src="js/bootstrap.min.js"></script>
+
+    <!-- Least action, part 1: a ball that leaves the ground at t = 0 and lands at t = T. The trial paths are the
+         parabolas z(t) = 4h t(T - t)/T^2 peaking at height h. Along any path dE/dt = zdot (zddot + g), and each of
+         these has zddot = -8h/T^2, so only h = gT^2/8 conserves E = m zdot^2/2 + m g z. The ball canvas uses the
+         same vertical scale and padding as the z(t) plot, so the ball lines up with the dot tracing the curve.
+         Clicking the z(t) plot launches the path through the clicked point; hovering previews it. -->
+    <script>
+    (function () {
+        var G = 9.8, T = 2, M = 1, SPEED = 1, HMAX = 30;   // SPEED: seconds of motion per second shown
+        var HTRUE = G * T * T / 8, SNAP = 0.1;              // the real path, and how close (in m) a click must be to get it
+        var RED = '#d62728', GOLD = '#d4a017', PAST = 0.3;  // PAST: opacity of earlier paths
+        var PADL = 56, PADR = 16, PADT = 40, PADB = 44, R = 9;
+        var FONT = '14px Lato, "Helvetica Neue", Helvetica, Arial, sans-serif';
+        var $ = function (id) { return document.getElementById(id); };
+        var cb = $('la-ball'), cz = $('la-z');
+        var paths = [], active = -1, hover = null, t = 0, playing = false, last = null, ZMAX = 6, H = 300;
+
+        function zOf(h, s) { return 4 * h * s * (T - s) / (T * T); }
+        function vOf(h, s) { return 4 * h * (T - 2 * s) / (T * T); }
+        function eOf(h, s) { var v = vOf(h, s); return 0.5 * M * v * v + M * G * zOf(h, s); }
+
+        function niceStep(range, n) {
+            var raw = range / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+            return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+        }
+        function niceCeil(x) { var s = niceStep(x, 5); return Math.ceil(x / s - 1e-9) * s; }
+        function fmt(h) { return String(+h.toFixed(2)); }
+
+        function ranges() {                                  // room for every path, and at least the real one
+            var hm = 5;
+            paths.forEach(function (p) { hm = Math.max(hm, p.h); });
+            ZMAX = niceCeil(1.1 * hm);
+        }
+
+        function hAt(c, x, y) {                              // peak height of the path through a point on the z(t) plot
+            var w = c.clientWidth, s = (x - PADL) / (w - PADL - PADR) * T;
+            var z = ZMAX * (1 - (y - PADT) / (H - PADT - PADB));
+            s = Math.min(T - 0.02, Math.max(0.02, s));
+            var h = Math.min(HMAX, Math.max(0, z * T * T / (4 * s * (T - s))));
+            return Math.abs(h - HTRUE) <= SNAP ? HTRUE : h;  // the widest gap between two paths is at the peak: |h - HTRUE|
+        }
+
+        function colorOf(h) { return h === HTRUE ? GOLD : RED; }
+
+        function size() { H = Math.round(Math.min(Math.max(cz.clientWidth * 0.8, 260), 520)); }
+
+        function setup(c) {
+            var d = window.devicePixelRatio || 1, w = c.clientWidth;
+            if (c.width !== Math.round(w * d) || c.height !== Math.round(H * d)) {
+                c.width = Math.round(w * d); c.height = Math.round(H * d);
+                c.style.height = H + 'px';
+            }
+            var g = c.getContext('2d');
+            g.setTransform(d, 0, 0, d, 0, 0);
+            g.clearRect(0, 0, w, H);
+            return { g: g, w: w };
+        }
+
+        function yMap(ymax) { return function (y) { return PADT + (1 - y / ymax) * (H - PADT - PADB); }; }
+
+        function axes(g, w, ymax, ylabel) {
+            var X = function (s) { return PADL + s / T * (w - PADL - PADR); }, Y = yMap(ymax);
+            var step = niceStep(ymax, 5), y, s;
+            g.font = FONT; g.lineWidth = 1;
+            g.textAlign = 'right'; g.textBaseline = 'middle';
+            for (y = 0; y <= ymax + 1e-9; y += step) {
+                g.strokeStyle = '#eee';
+                g.beginPath(); g.moveTo(PADL, Y(y)); g.lineTo(w - PADR, Y(y)); g.stroke();
+                g.fillStyle = '#555'; g.fillText(fmt(y), PADL - 6, Y(y));
+            }
+            g.textAlign = 'center'; g.textBaseline = 'top';
+            for (s = 0; s <= T + 1e-9; s += 0.5) {
+                g.strokeStyle = '#999';
+                g.beginPath(); g.moveTo(X(s), Y(0)); g.lineTo(X(s), Y(0) + 5); g.stroke();
+                g.fillText(fmt(s), X(s), Y(0) + 7);
+            }
+            g.strokeStyle = '#000';
+            g.beginPath(); g.moveTo(PADL, PADT); g.lineTo(PADL, Y(0)); g.lineTo(w - PADR, Y(0)); g.stroke();
+            g.fillStyle = '#000';
+            g.fillText('t (s)', (PADL + w - PADR) / 2, Y(0) + 24);
+            g.save();
+            g.translate(14, (PADT + Y(0)) / 2); g.rotate(-Math.PI / 2);
+            g.textBaseline = 'middle'; g.fillText(ylabel, 0, 0);
+            g.restore();
+            return { X: X, Y: Y };
+        }
+
+        function curve(g, ax, f, h, s0, s1) {
+            var n = Math.max(2, Math.ceil(200 * (s1 - s0) / T));
+            g.beginPath();
+            for (var i = 0; i <= n; i++) { var s = s0 + (s1 - s0) * i / n; g.lineTo(ax.X(s), ax.Y(f(h, s))); }
+            g.stroke();
+        }
+
+        function drawPlot(c, f, ymax, ylabel) {
+            var v = setup(c), g = v.g, ax = axes(g, v.w, ymax, ylabel);
+            g.lineJoin = 'round';
+            [false, true].forEach(function (gold) {          // other paths: red ones faded, then the real one on top
+                paths.forEach(function (p, i) {              // once found, the real path stays fully drawn
+                    if (i === active || (p.h === HTRUE) !== gold) return;
+                    g.globalAlpha = gold ? 1 : PAST; g.strokeStyle = p.color; g.lineWidth = gold ? 3 : 2;
+                    curve(g, ax, f, p.h, 0, T);
+                });
+            });
+            g.globalAlpha = 1;
+            if (hover !== null && !playing) {                // preview of the path a click would launch
+                g.strokeStyle = '#888'; g.lineWidth = 1.5; g.setLineDash([6, 5]);
+                curve(g, ax, f, hover, 0, T);
+                g.setLineDash([]);
+            }
+            if (active < 0) {
+                g.fillStyle = '#888'; g.font = FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+                if (!paths.length && hover === null) g.fillText('Click anywhere to launch a path through that point', (PADL + v.w - PADR) / 2, (PADT + ax.Y(0)) / 2);
+                return;
+            }
+            var p = paths[active];
+            g.strokeStyle = '#bbb'; g.setLineDash([4, 4]);   // current time
+            g.beginPath(); g.moveTo(ax.X(t), PADT); g.lineTo(ax.X(t), ax.Y(0)); g.stroke();
+            g.strokeStyle = p.color; g.lineWidth = 2;        // the rest of the active path, still to come
+            g.globalAlpha = 0.35; curve(g, ax, f, p.h, t, T);
+            g.setLineDash([]); g.globalAlpha = 1; g.lineWidth = 3.5;
+            if (t > 0) curve(g, ax, f, p.h, 0, t);
+            g.fillStyle = p.color; g.strokeStyle = '#fff'; g.lineWidth = 2;
+            g.beginPath(); g.arc(ax.X(t), ax.Y(f(p.h, t)), 6, 0, 2 * Math.PI); g.fill(); g.stroke();
+        }
+
+        function drawBall() {
+            var v = setup(cb), g = v.g, Y = yMap(ZMAX), cx = v.w / 2, gy = Y(0) + R, step = niceStep(ZMAX, 5), y;
+            g.strokeStyle = '#eee'; g.lineWidth = 1;         // the same grid lines as the z(t) plot
+            for (y = step; y <= ZMAX + 1e-9; y += step) { g.beginPath(); g.moveTo(0, Y(y)); g.lineTo(v.w, Y(y)); g.stroke(); }
+            g.fillStyle = '#e9e3d3'; g.fillRect(0, gy, v.w, H - gy);
+            g.strokeStyle = '#555'; g.lineWidth = 2;
+            g.beginPath(); g.moveTo(0, gy); g.lineTo(v.w, gy); g.stroke();
+            var p = active >= 0 ? paths[active] : null, zb = p ? zOf(p.h, t) : 0, color = p ? p.color : '#999';
+            if (p) {                                         // peak height of this path
+                g.strokeStyle = p.color; g.globalAlpha = 0.5; g.setLineDash([4, 4]);
+                g.beginPath(); g.moveTo(cx - 40, Y(p.h)); g.lineTo(cx + 40, Y(p.h)); g.stroke();
+                g.setLineDash([]); g.globalAlpha = 1;
+            }
+            var grad = g.createRadialGradient(cx - R / 3, Y(zb) - R / 3, 1, cx, Y(zb), R);
+            grad.addColorStop(0, '#fff'); grad.addColorStop(1, color);
+            g.fillStyle = grad; g.strokeStyle = '#333'; g.lineWidth = 1.5;
+            g.beginPath(); g.arc(cx, Y(zb), R, 0, 2 * Math.PI); g.fill(); g.stroke();
+            if (p) {                                         // the energy, updated as the ball moves
+                g.fillStyle = p.color; g.font = 'bold 18px Lato, "Helvetica Neue", Helvetica, Arial, sans-serif';
+                g.textAlign = 'center'; g.textBaseline = 'middle';
+                g.fillText('E = ' + eOf(p.h, t).toFixed(1) + ' J', cx, PADT / 2);
+            }
+        }
+
+        function draw() {
+            size();
+            drawBall();
+            drawPlot(cz, zOf, ZMAX, 'z (m)');
+        }
+
+        function launch(h) {                                 // replay a path already drawn if the click is on it
+            var i, near = 0.02 * ZMAX, gold = h === HTRUE;
+            for (i = 0; i < paths.length && (Math.abs(paths[i].h - h) > near || (paths[i].h === HTRUE) !== gold); i++);
+            if (i === paths.length) paths.push({ h: h, color: colorOf(h) });
+            active = i; t = 0; hover = null;
+            ranges();
+            setPlaying(true);
+            draw();
+        }
+
+        function setPlaying(on) {
+            playing = on;
+            last = null;
+            if (on) requestAnimationFrame(tick);
+        }
+
+        function tick(now) {
+            if (!playing) return;
+            if (last !== null) t = Math.min(T, t + SPEED * Math.min(0.1, (now - last) / 1000));
+            last = now;
+            draw();
+            if (t >= T) setPlaying(false);
+            else requestAnimationFrame(tick);
+        }
+
+        function point(e) { var r = cz.getBoundingClientRect(); return hAt(cz, e.clientX - r.left, e.clientY - r.top); }
+        cz.addEventListener('click', function (e) { launch(point(e)); });
+        cz.addEventListener('mousemove', function (e) { hover = point(e); if (!playing) draw(); });
+        cz.addEventListener('mouseleave', function () { hover = null; if (!playing) draw(); });
+        $('la-clear').addEventListener('click', function () {
+            paths = []; active = -1; t = 0;
+            setPlaying(false);
+            ranges(); draw();
+        });
+        window.addEventListener('resize', draw);
+
+        ranges(); draw();
+    })();
+    </script>
+
+    <!-- Least action, part 2: the action of the paths above, S(h) = A (h - HMIN)^2 + SMIN with A = 8m/(3T). The view
+         is a window of width w centered at h0 = HMIN + c, split into N segments; segment i gets the phasor
+         exp(i S/hbar) for the action at its center, measured from S(h0) (a common phase that only turns the whole sum).
+         Keeping the center as the offset c from the minimum, and phases as A (2c + d) d / hbar for an offset d within
+         the window, keeps every number a well-behaved double at any zoom, down to hbar scale and beyond. Where the
+         phase jumps by far more than 2 pi between segments, the computed phases are still exact for the rounded
+         inputs, and just as uncorrelated as the true ones. -->
+    <script>
+    (function () {
+        var G = 9.8, T = 2, M = 1, HBAR = 1.054571817e-34;
+        var A = 8 * M / (3 * T), HMIN = G * T * T / 8, SMIN = -A * HMIN * HMIN;
+        var SPREAD = 4 * Math.PI;                            // at the hbar scale, phases reach this far from the center's
+        var FULL_C = 5 - HMIN, FULL_W = 10, WMIN = 1e-45, WMAX = 20;
+        var PADL = 76, PADR = 16, PADT = 16, PADB = 46, STRIP = 46;
+        var FONT = '14px Lato, "Helvetica Neue", Helvetica, Arial, sans-serif';
+        var SUP = '⁻⁰¹²³⁴⁵⁶⁷⁸⁹';
+        var $ = function (id) { return document.getElementById(id); };
+        var cs = $('pa-s'), cp = $('pa-sum');
+        var c = FULL_C, w = FULL_W, cLin = FULL_C, wLin = FULL_W, u = 0;
+        var N = 100, hbar = HBAR, fixed = false, H = 360, sel = null;
+        var shown = N, adding = 0;                           // phasors added to the sum so far (fractional while animating)
+        var sweep = null;                                    // while adding up the whole curve: how far along h it has got
+        var sweepY = null, YFULL = 1.25, TRACE = 601;        // top of the |sum| plot (null: fit the leftovers), its samples
+
+        // The whole curve, 0 < h < FULL_W, finely enough to follow the phase: one phasor per radian is TOTAL of them.
+        // Their sum is the integral of exp(i A x^2 / hbar) over x = h - HMIN (dropping the common phase exp(i SMIN/hbar)),
+        // i.e. Fresnel integrals: with u = KAPPA x, the integral from 0 is F(u)/KAPPA, F(u) = int_0^u exp(i v^2) dv.
+        // Shown in units of ROOT = sqrt(pi hbar / A), the full contribution from around the minimum.
+        var TOTAL = A * (HMIN * HMIN + (FULL_W - HMIN) * (FULL_W - HMIN)) / HBAR;
+        var KAPPA = Math.sqrt(A / HBAR), ROOT = Math.sqrt(Math.PI * HBAR / A);
+
+        function sRel(d) { return A * (2 * c + d) * d; }    // S(h0 + d) - S(h0)
+        function center(i) { return -w / 2 + (i + 0.5) * w / N; }
+        function col(i) { return 'hsl(' + Math.round(250 * (1 - i / Math.max(1, N - 1))) + ',80%,45%)'; }
+
+        function sci(v, dec) {
+            if (v === 0) return '0';
+            var e = Math.floor(Math.log10(Math.abs(v))), m = v / Math.pow(10, e);
+            if (Math.abs(+m.toFixed(dec)) >= 10) { e++; m /= 10; }
+            var ms = m.toFixed(dec), ex = String(e).replace(/[-0-9]/g, function (ch) { return SUP['-0123456789'.indexOf(ch)]; });
+            return (+ms === 1 ? '' : +ms === -1 ? '−' : ms.replace('-', '−') + '×') + '10' + ex;
+        }
+        function num(v) { return v === 0 || (Math.abs(v) >= 0.01 && Math.abs(v) < 1e4) ? String(+v.toPrecision(3)) : sci(v, 1); }
+        function niceStep(range, n) {
+            var raw = range / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+            return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+        }
+        function ticks(lo, hi) {
+            var s = niceStep(hi - lo, 5), out = [];
+            for (var k = Math.ceil(lo / s); k * s <= hi + 1e-9 * s; k++) out.push(k * s);
+            return { vals: out, step: s };
+        }
+        function tick(v, step) {
+            if (Math.abs(v) < step * 1e-6) return '0';
+            if (step >= 1e-3 && Math.abs(v) < 1e5) return v.toFixed(Math.max(0, -Math.floor(Math.log10(step) + 1e-9))).replace('-', '−');
+            return sci(v, Math.min(3, Math.max(0, Math.floor(Math.log10(Math.abs(v))) - Math.floor(Math.log10(step) + 1e-9))));
+        }
+
+        function size() { H = Math.round(Math.min(Math.max(cs.clientWidth * 0.72, 340), 540)); }
+
+        function setup(cv) {
+            var d = window.devicePixelRatio || 1, wd = cv.clientWidth;
+            if (cv.width !== Math.round(wd * d) || cv.height !== Math.round(H * d)) {
+                cv.width = Math.round(wd * d); cv.height = Math.round(H * d);
+                cv.style.height = H + 'px';
+            }
+            var g = cv.getContext('2d');
+            g.setTransform(d, 0, 0, d, 0, 0);
+            g.clearRect(0, 0, wd, H);
+            return { g: g, w: wd };
+        }
+
+        function arrow(g, a, b, color, head, lw) {
+            var dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+            if (L < 0.5) return;
+            var ux = dx / L, uy = dy / L, hl = Math.min(head, 0.45 * L);
+            g.strokeStyle = g.fillStyle = color; g.lineWidth = lw;
+            g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0] - 0.8 * ux * hl, b[1] - 0.8 * uy * hl); g.stroke();
+            if (hl < 2) return;
+            g.beginPath(); g.moveTo(b[0], b[1]);
+            g.lineTo(b[0] - ux * hl - 0.5 * uy * hl, b[1] - uy * hl + 0.5 * ux * hl);
+            g.lineTo(b[0] - ux * hl + 0.5 * uy * hl, b[1] - uy * hl - 0.5 * ux * hl);
+            g.closePath(); g.fill();
+        }
+
+        function drawS(ph) {
+            var v = setup(cs), g = v.g, pw = v.w - PADL - PADR, ph0 = H - PADT - PADB - STRIP, i, k, s;
+            var lo = Infinity, hi = -Infinity, K = 240;
+            for (k = 0; k <= K; k++) { s = sRel(-w / 2 + w * k / K); lo = Math.min(lo, s); hi = Math.max(hi, s); }
+            if (Math.abs(c) < w / 2) lo = Math.min(lo, -A * c * c);
+            if (!(hi > lo)) hi = lo + 1;
+            var relX = w < 1e-2, relY = hi - lo < 1e-2;      // when zoomed in, measure from the window's center
+            var xoff = relX ? 0 : HMIN + c, yoff = relY ? 0 : SMIN + A * c * c;
+            var pad = 0.08 * (hi - lo); lo -= pad; hi += pad;
+            var X = function (d) { return PADL + (d / w + 0.5) * pw; };
+            var Y = function (sr) { return PADT + (hi - sr) / (hi - lo) * ph0; };
+            var yb = PADT + ph0;
+
+            g.font = FONT; g.lineWidth = 1;
+            var ty = ticks(yoff + lo, yoff + hi);
+            g.textAlign = 'right'; g.textBaseline = 'middle';
+            ty.vals.forEach(function (val) {
+                var y = Y(val - yoff);
+                g.strokeStyle = '#eee'; g.beginPath(); g.moveTo(PADL, y); g.lineTo(PADL + pw, y); g.stroke();
+                g.fillStyle = '#555'; g.fillText(tick(val, ty.step), PADL - 6, y);
+            });
+            var tx = ticks(xoff - w / 2, xoff + w / 2);
+            g.textAlign = 'center'; g.textBaseline = 'top';
+            tx.vals.forEach(function (val) {
+                var x = X(val - xoff);
+                g.strokeStyle = '#999'; g.beginPath(); g.moveTo(x, yb); g.lineTo(x, yb + 5); g.stroke();
+                g.fillStyle = '#555'; g.fillText(tick(val, tx.step), x, yb + 7);
+            });
+            g.strokeStyle = '#000';
+            g.beginPath(); g.moveTo(PADL, PADT); g.lineTo(PADL, yb); g.lineTo(PADL + pw, yb); g.stroke();
+            g.fillStyle = '#000';
+            g.fillText(relX ? 'h − h₀ (m)' : 'h (m)', PADL + pw / 2, yb + 26);
+            g.save();
+            g.translate(14, PADT + ph0 / 2); g.rotate(-Math.PI / 2);
+            g.textBaseline = 'middle'; g.fillText(relY ? 'S − S(h₀) (J·s)' : 'S (J·s)', 0, 0);
+            g.restore();
+
+            g.save();
+            g.beginPath(); g.rect(PADL, PADT, pw, ph0); g.clip();
+            g.strokeStyle = '#333'; g.lineWidth = 2; g.lineJoin = 'round';
+            g.beginPath();
+            for (k = 0; k <= K; k++) { s = -w / 2 + w * k / K; g.lineTo(X(s), Y(sRel(s))); }
+            g.stroke();
+            var dr = N > 100 ? 2 : 3, now = shown < N && sweep === null ? Math.floor(shown) : -1;
+            if (sweep !== null) {                            // the stretch added up so far, and where the sweep has got to
+                var ds = sweep - HMIN - c;
+                g.strokeStyle = '#1f77b4'; g.lineWidth = 4;
+                g.beginPath();
+                for (k = 0; k <= K; k++) { s = -w / 2 + (ds + w / 2) * k / K; g.lineTo(X(s), Y(sRel(s))); }
+                g.stroke();
+                g.strokeStyle = '#1f77b4'; g.lineWidth = 1; g.setLineDash([4, 4]);
+                g.beginPath(); g.moveTo(X(ds), PADT); g.lineTo(X(ds), PADT + ph0); g.stroke();
+                g.setLineDash([]);
+                g.fillStyle = '#1f77b4'; g.strokeStyle = '#fff'; g.lineWidth = 2;
+                g.beginPath(); g.arc(X(ds), Y(sRel(ds)), 6, 0, 2 * Math.PI); g.fill(); g.stroke();
+            }
+            for (i = 0; i < N && sweep === null; i++) {      // segment centers, faded until added to the sum
+                s = center(i);
+                g.fillStyle = col(i); g.globalAlpha = i < shown ? 1 : 0.2;
+                g.beginPath(); g.arc(X(s), Y(sRel(s)), dr, 0, 2 * Math.PI); g.fill();
+            }
+            g.globalAlpha = 1;
+            if (now >= 0) {                                  // the one being added
+                s = center(now);
+                g.strokeStyle = '#000'; g.lineWidth = 2;
+                g.beginPath(); g.arc(X(s), Y(sRel(s)), dr + 4, 0, 2 * Math.PI); g.stroke();
+            }
+            if (Math.abs(c) <= w / 2) {                      // the real path
+                g.fillStyle = '#d4a017'; g.strokeStyle = '#fff'; g.lineWidth = 2;
+                g.beginPath(); g.arc(X(-c), Y(-A * c * c), 6, 0, 2 * Math.PI); g.fill(); g.stroke();
+            }
+            if (sel && Math.abs(sel.b - sel.a) >= 5) {       // the region being picked with the magnifier
+                g.fillStyle = 'rgba(31,119,180,0.15)'; g.strokeStyle = 'rgba(31,119,180,0.8)'; g.lineWidth = 1;
+                g.fillRect(Math.min(sel.a, sel.b), PADT, Math.abs(sel.b - sel.a), ph0);
+                g.strokeRect(Math.min(sel.a, sel.b) + 0.5, PADT + 0.5, Math.abs(sel.b - sel.a) - 1, ph0 - 1);
+            }
+            g.restore();
+
+            // each segment's phasor, as a clock hand under its stretch of the axis
+            var cy = H - STRIP / 2 - 2, r = Math.min(15, 0.42 * pw / N);
+            g.fillStyle = '#555'; g.textAlign = 'right'; g.textBaseline = 'middle';
+            g.fillText('phasors', PADL - 8, cy);
+            if (sweep !== null) {
+                g.textAlign = 'center';
+                g.fillText(sci(TOTAL, 0) + ' of them, one per radian of phase: far too many to draw', PADL + pw / 2, cy);
+                return;
+            }
+            for (i = 0; i < N; i++) {
+                var x = X(center(i));
+                g.globalAlpha = i < shown ? 1 : 0.2;
+                if (r >= 4) { g.strokeStyle = '#ccc'; g.lineWidth = 1; g.beginPath(); g.arc(x, cy, r, 0, 2 * Math.PI); g.stroke(); }
+                g.strokeStyle = col(i); g.lineWidth = r >= 6 ? 2 : 1.5;
+                g.beginPath(); g.moveTo(x, cy); g.lineTo(x + r * Math.cos(ph[i]), cy - r * Math.sin(ph[i])); g.stroke();
+            }
+            g.globalAlpha = 1;
+            if (now >= 0) {
+                g.strokeStyle = '#000'; g.lineWidth = 2;
+                g.beginPath(); g.arc(X(center(now)), cy, Math.max(r, 3) + 3, 0, 2 * Math.PI); g.stroke();
+            }
+        }
+
+        function pct(f) { return String(+(100 * f).toPrecision(f < 0.1 ? 2 : 3)) + '%'; }
+
+        // Top: the phasors head to tail, up to the number added so far. Bottom: the length of the running sum as they're
+        // added, against the straight line it would follow if they all pointed the same way.
+        function drawSum(ph) {
+            var v = setup(cp), g = v.g, TR = Math.round(Math.min(140, 0.32 * H)), top = H - TR;
+            var side = Math.min(v.w, top) - 16, ox = v.w / 2, oy = top / 2, i;
+            var xs = [0], ys = [0], rs = [0], x = 0, y = 0;
+            for (i = 0; i < N; i++) {
+                x += Math.cos(ph[i]) / N; y += Math.sin(ph[i]) / N;
+                xs.push(x); ys.push(y); rs.push(Math.hypot(x, y));
+            }
+            var mx = 0, my = 0, half = 1.12;
+            if (!fixed) {                                    // fit the whole chain, so the scale holds while it's built
+                var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
+                var y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+                mx = (x0 + x1) / 2; my = (y0 + y1) / 2;
+                half = 0.6 * Math.max(x1 - x0, y1 - y0, 2 / N);
+            }
+            var P = function (a, b) { return [ox + (a - mx) / half * side / 2, oy - (b - my) / half * side / 2]; };
+            var o = P(0, 0), k = Math.floor(shown), f = shown - k, ex = xs[k], ey = ys[k];
+            if (k < N && f > 0) { ex += f * (xs[k + 1] - xs[k]); ey += f * (ys[k + 1] - ys[k]); }
+
+            g.save();
+            g.beginPath(); g.rect(0, 0, v.w, top); g.clip();
+            g.strokeStyle = '#e4e4e4'; g.lineWidth = 1;
+            g.beginPath(); g.moveTo(0, o[1]); g.lineTo(v.w, o[1]); g.moveTo(o[0], 0); g.lineTo(o[0], top); g.stroke();
+            if (fixed) {
+                g.strokeStyle = '#999'; g.setLineDash([5, 5]);
+                g.beginPath(); g.arc(o[0], o[1], side / 2 / half, 0, 2 * Math.PI); g.stroke();
+                g.setLineDash([]);
+            }
+            var unit = side / 2 / half / N, head = Math.min(8, 0.35 * unit), lw = unit > 12 ? 2 : 1.5;   // one arrow, in pixels
+            for (i = 0; i < k; i++) arrow(g, P(xs[i], ys[i]), P(xs[i + 1], ys[i + 1]), col(i), head, lw);
+            if (k < N && f > 0) arrow(g, P(xs[k], ys[k]), P(ex, ey), col(k), head * f, lw);
+            arrow(g, o, P(ex, ey), '#000', 12, 3);
+            g.fillStyle = '#000'; g.beginPath(); g.arc(o[0], o[1], 3, 0, 2 * Math.PI); g.fill();
+            var run = Math.hypot(ex, ey);
+            g.font = FONT; g.textAlign = 'left'; g.textBaseline = 'top';
+            g.fillText('|sum| = ' + pct(run) + ' of fully aligned', 8, 8);
+            if (!fixed) {                                    // scale bar, as a share of the fully aligned length
+                var b = niceStep(0.7 * half, 1), bl = b / half * side / 2, by = top - 12;
+                g.strokeStyle = g.fillStyle = '#555'; g.lineWidth = 2;
+                g.beginPath(); g.moveTo(10, by - 5); g.lineTo(10, by); g.lineTo(10 + bl, by); g.lineTo(10 + bl, by - 5); g.stroke();
+                g.textBaseline = 'bottom';
+                g.fillText(pct(b) + ' of fully aligned', 10, by - 6);
+            }
+            g.restore();
+
+            // the running sum
+            var L = 46, R = 12, T0 = top + 26, B = H - 22, ymax = Math.min(1, Math.max(0.1, 1.25 * Math.max.apply(null, rs)));
+            var TX = function (j) { return L + j / N * (v.w - L - R); }, TY = function (r) { return B - r / ymax * (B - T0); };
+            g.strokeStyle = '#ccc'; g.lineWidth = 1;
+            g.beginPath(); g.moveTo(0, top + 0.5); g.lineTo(v.w, top + 0.5); g.stroke();
+            g.fillStyle = '#000'; g.textAlign = 'left'; g.textBaseline = 'top';
+            g.fillText('|sum| as the phasors are added', 8, top + 6);
+            g.strokeStyle = '#eee';
+            g.beginPath(); g.moveTo(L, TY(ymax)); g.lineTo(v.w - R, TY(ymax)); g.stroke();
+            g.strokeStyle = '#000';
+            g.beginPath(); g.moveTo(L, T0); g.lineTo(L, B); g.lineTo(v.w - R, B); g.stroke();
+            g.fillStyle = '#555'; g.textAlign = 'right'; g.textBaseline = 'middle';
+            g.fillText('0', L - 5, B); g.fillText(pct(ymax), L - 5, TY(ymax));
+            g.textAlign = 'center'; g.textBaseline = 'top';
+            g.fillText('segments added', (L + v.w - R) / 2, B + 3);
+            g.save();
+            g.beginPath(); g.rect(L, T0 - 2, v.w - R - L, B - T0 + 2); g.clip();
+            g.strokeStyle = '#999'; g.setLineDash([5, 4]);   // if every phasor pointed the same way
+            g.beginPath(); g.moveTo(TX(0), TY(0)); g.lineTo(TX(N), TY(1)); g.stroke();
+            g.setLineDash([]);
+            g.strokeStyle = '#000'; g.lineWidth = 1.5; g.lineJoin = 'round';
+            g.beginPath();
+            for (i = 0; i <= k; i++) g.lineTo(TX(i), TY(rs[i]));
+            if (k < N && f > 0) g.lineTo(TX(shown), TY(run));
+            g.stroke();
+            g.fillStyle = '#000'; g.beginPath(); g.arc(TX(shown), TY(run), 3, 0, 2 * Math.PI); g.fill();
+            g.restore();
+            var xa = TX(Math.min(N, ymax * N));              // label the aligned line where it leaves the plot
+            g.fillStyle = '#777'; g.textAlign = xa > v.w - 110 ? 'right' : 'left'; g.textBaseline = 'bottom';
+            g.fillText('all aligned', xa + (xa > v.w - 110 ? -4 : 4), T0 + 12);
+            return Math.hypot(x, y);
+        }
+
+        // |sum| at the plot's samples up to the sweep (an odd count, so none falls right at the minimum), then at the sweep
+        function trace() {
+            var pts = [], i, h, z;
+            for (i = 0; i <= TRACE; i++) {
+                h = FULL_W * i / TRACE;
+                if (h >= sweep) break;
+                z = sweepSum(h); pts.push([h, Math.hypot(z[0], z[1])]);
+            }
+            z = sweepSum(sweep); pts.push([sweep, Math.hypot(z[0], z[1])]);
+            return pts;
+        }
+        function traceMax(hEnd) {                            // the largest leftover before hEnd, with room above it
+            var m = 0;
+            trace().forEach(function (p) { if (p[0] < hEnd) m = Math.max(m, p[1]); });
+            return 1.25 * (m || 1e-18);
+        }
+
+        // The sum over the whole curve so far, normalized so the full sum is 1 (the dashed circle), and its length
+        // against h below, on a scale that fits the leftovers until the sweep passes the minimum.
+        function drawAllSum() {
+            var v = setup(cp), g = v.g, TR = Math.round(Math.min(150, 0.34 * H)), top = H - TR;
+            var side = Math.min(v.w, top) - 16, ox = v.w / 2, oy = top / 2, R = side / 2 / 1.25, o = [ox, oy];
+            var z = sweepSum(sweep), mag = Math.hypot(z[0], z[1]), i;
+            g.strokeStyle = '#e4e4e4'; g.lineWidth = 1;
+            g.beginPath(); g.moveTo(0, oy); g.lineTo(v.w, oy); g.moveTo(ox, 0); g.lineTo(ox, top); g.stroke();
+            g.strokeStyle = '#999'; g.setLineDash([5, 5]);
+            g.beginPath(); g.arc(ox, oy, R, 0, 2 * Math.PI); g.stroke();
+            g.setLineDash([]);
+            arrow(g, o, [ox + R * z[0], oy - R * z[1]], '#000', 14, 3.5);
+            g.fillStyle = '#000'; g.beginPath(); g.arc(ox, oy, 3, 0, 2 * Math.PI); g.fill();
+            g.font = FONT; g.textAlign = 'left'; g.textBaseline = 'top';
+            g.fillText('|sum| = ' + (mag < 0.01 ? sci(mag, 1) : mag.toFixed(2)), 8, 8);
+            g.fillStyle = '#777'; g.textAlign = 'center'; g.textBaseline = 'top';
+            g.fillText('dashed circle: |sum| = 1', ox, Math.min(oy + R * 1.06, top - 18));
+
+            var pts = trace(), ymax = sweepY !== null ? sweepY : traceMax(Infinity);
+            var L = 58, Rt = 12, T0 = top + 26, B = H - 22, yl = niceStep(0.7 * ymax, 1);
+            var TX = function (h) { return L + h / FULL_W * (v.w - L - Rt); }, TY = function (r) { return B - r / ymax * (B - T0); };
+            g.strokeStyle = '#ccc'; g.lineWidth = 1;
+            g.beginPath(); g.moveTo(0, top + 0.5); g.lineTo(v.w, top + 0.5); g.stroke();
+            g.fillStyle = '#000'; g.textAlign = 'left'; g.textBaseline = 'top';
+            g.fillText('|sum| as the sweep moves along h', 8, top + 6);
+            g.strokeStyle = '#eee';
+            g.beginPath(); g.moveTo(L, TY(yl)); g.lineTo(v.w - Rt, TY(yl)); g.stroke();
+            g.strokeStyle = '#000';
+            g.beginPath(); g.moveTo(L, T0); g.lineTo(L, B); g.lineTo(v.w - Rt, B); g.stroke();
+            g.fillStyle = '#555'; g.textAlign = 'right'; g.textBaseline = 'middle';
+            g.fillText('0', L - 5, B); g.fillText(yl >= 0.01 ? String(+yl.toPrecision(2)) : sci(yl, 0), L - 5, TY(yl));
+            g.textAlign = 'center'; g.textBaseline = 'top';
+            [0, HMIN, FULL_W].forEach(function (h) {
+                g.strokeStyle = '#999'; g.beginPath(); g.moveTo(TX(h), B); g.lineTo(TX(h), B + 4); g.stroke();
+                g.fillText(h === HMIN ? 'h = ' + HMIN : String(h), TX(h), B + 4);
+            });
+            g.save();
+            g.beginPath(); g.rect(L, T0 - 4, v.w - Rt - L, B - T0 + 4); g.clip();
+            g.strokeStyle = '#000'; g.lineWidth = 1.5; g.lineJoin = 'round';
+            g.beginPath();
+            for (i = 0; i < pts.length; i++) g.lineTo(TX(pts[i][0]), TY(pts[i][1]));
+            g.stroke();
+            g.fillStyle = '#000'; g.beginPath(); g.arc(TX(sweep), TY(mag), 3, 0, 2 * Math.PI); g.fill();
+            g.restore();
+            return mag;
+        }
+
+        function centerText() {
+            if (c === 0) return String(HMIN);
+            if (Math.abs(c) < 1e-6) return HMIN + ' ' + (c < 0 ? '−' : '+') + ' ' + sci(Math.abs(c), 2);
+            return (HMIN + c).toFixed(Math.min(15, Math.max(1, Math.ceil(-Math.log10(w)) + 2)));
+        }
+
+        function draw() {
+            size();
+            var ph = new Float64Array(N), i, ds = 0;
+            for (i = 0; i < N; i++) ph[i] = sRel(center(i)) / hbar;
+            for (i = 0; i < N - 1; i++) ds = Math.max(ds, Math.abs(A * (2 * c + center(i) + center(i + 1)) * w / N));
+            drawS(ph);
+            $('pa-log-val').textContent = sci(w, 1) + ' m' + ($('pa-log').disabled || u === 1 ? ' (ħ scale)' : '');
+            if (sweep !== null) {
+                drawAllSum();
+                $('pa-status').innerHTML = 'Adding up every phasor from <i>h</i> = 0 to ' + sweep.toFixed(2) + ' m, with the sum ' +
+                    'over the whole curve normalized to 1 (it is √(πħ/<i>A</i>) = ' + sci(ROOT, 1) + ' m). ' +
+                    (sweep < HMIN
+                        ? 'Away from the minimum they cancel almost perfectly: what is left, about ħ/|<i>S</i>′| ~ 10⁻³⁵ m, is only ~10⁻¹⁸ of it.'
+                        : 'Passing the minimum, the stretch where the phase is stationary adds all of it, in one step about 10⁻¹⁷ m wide. ' +
+                          'Beyond it they cancel again, so the sum stays put.');
+                return;
+            }
+            var mag = drawSum(ph);
+            $('pa-status').innerHTML = 'Window centered on <i>h</i>₀ = ' + centerText() + ' m, ' + sci(w, 1) + ' m wide. ' +
+                'Neighboring segments differ in action by up to ' + num(ds / hbar) + ' ħ. ' +
+                (ds / hbar > Math.PI / 2
+                    ? 'Their phasors are unrelated, so this sum is just a random walk: 100 segments are far too coarse to follow the phase.'
+                    : 'The segments resolve the phase, so the sum has settled: &int;<i>e</i><sup><i>iS</i>/ħ</sup> d<i>h</i> over the window is about ' + sci(mag * w, 1) + ' m.');
+        }
+
+        function spread(cc, ww) {                            // largest |S(h0 + d) - S(h0)| within the window
+            var m = Math.max(Math.abs(A * (2 * cc - ww / 2) * ww / 2), Math.abs(A * (2 * cc + ww / 2) * ww / 2));
+            return Math.abs(cc) < ww / 2 ? Math.max(m, A * cc * cc) : m;
+        }
+
+        function diveWidth(cc) {                             // the hbar scale: the window whose phases reach SPREAD from the center
+            var lo = -60, hi = Math.log10(WMAX), mid;
+            if (spread(cc, WMAX) <= SPREAD * hbar) return WMAX;
+            for (var k = 0; k < 60; k++) { mid = (lo + hi) / 2; if (spread(cc, Math.pow(10, mid)) > SPREAD * hbar) hi = mid; else lo = mid; }
+            return Math.max(WMIN, Math.pow(10, hi));
+        }
+
+        // The view (c, w) comes from a linear view (cLin, wLin) picked with the magnifier, and the log slider u in [0, 1],
+        // which shrinks the window from wLin down to the hbar scale and no further. A window holding the minimum zooms
+        // in on it, drifting it to the middle; any other window zooms in on its center.
+        function anchored() { return Math.abs(cLin) <= wLin / 2; }
+        function floorW(cc) { return diveWidth(anchored() ? 0 : cc); }
+        function setView() {
+            var wf = Math.min(wLin, floorW(cLin));
+            w = wLin * Math.pow(wf / wLin, u);
+            c = anchored() ? cLin * (1 - u) * w / wLin : cLin;
+            var at = wLin <= wf * (1 + 1e-9);
+            $('pa-log').disabled = at;
+            $('pa-log').value = at ? 1 : u;
+        }
+        function fresnel(x) {                                // F(KAPPA x) as [re, im]
+            var uu = KAPPA * x, p = A * x * x / HBAR;
+            if (Math.abs(uu) > 6) {                          // F(u) = sgn(u) (sqrt(pi)/2) e^{i pi/4} + e^{i u^2} / (2 i u) + ...
+                var s = (uu > 0 ? 1 : -1) * Math.sqrt(Math.PI) / 2 * Math.SQRT1_2;
+                return [s + Math.sin(p) / (2 * uu), s - Math.cos(p) / (2 * uu)];
+            }
+            var n = 4000, dv = uu / n, re = 0, im = 0;      // never reached by the sweep, but correct if it were
+            for (var k = 0; k < n; k++) { var vv = (k + 0.5) * dv; re += Math.cos(vv * vv) * dv; im += Math.sin(vv * vv) * dv; }
+            return [re, im];
+        }
+        function sweepSum(h) {                               // the sum from h = 0 to h, in units of ROOT
+            var x = h - HMIN, k = Math.sqrt(Math.PI), a, b;
+            if (Math.abs(KAPPA * x) > 6) {                   // both ends far from the minimum: the e^{i pi/4} terms cancel or
+                var ua = -KAPPA * HMIN, ub = KAPPA * x, pa = A * HMIN * HMIN / HBAR, pb = A * x * x / HBAR;   // add exactly,
+                var step = x > 0 ? Math.SQRT1_2 : 0;      // so keep them apart from the tiny e^{i u^2}/(2iu) tails
+                return [step + (Math.sin(pb) / (2 * ub) - Math.sin(pa) / (2 * ua)) / k,
+                        step + (-Math.cos(pb) / (2 * ub) + Math.cos(pa) / (2 * ua)) / k];
+            }
+            a = fresnel(-HMIN); b = fresnel(x);
+            return [(b[0] - a[0]) / k, (b[1] - a[1]) / k];
+        }
+
+        // Zoom out, then sweep along the whole curve in 6 s. Just past the minimum the sweep pauses while the plot of |sum|
+        // zooms out, on a log scale, from the 1e-18 scale of the leftovers to the full sum.
+        function addAll() {
+            setLinear(FULL_C, FULL_W);
+            var id = ++adding, last = null, zoom = -1, y0 = 1, SPEED = FULL_W / 6, ZOOM = 1.8;
+            sweep = 0; sweepY = null;
+            function step(now) {
+                if (id !== adding) return;
+                var dt = last === null ? 0 : Math.min(0.1, (now - last) / 1000);
+                last = now;
+                if (zoom >= 0) {
+                    zoom = Math.min(ZOOM, zoom + dt);
+                    var f = zoom / ZOOM, e = f < 0.5 ? 2 * f * f : 1 - 2 * (1 - f) * (1 - f);
+                    sweepY = Math.exp(Math.log(y0) + (Math.log(YFULL) - Math.log(y0)) * e);
+                    if (zoom >= ZOOM) zoom = -2;
+                } else {
+                    var prev = sweep;
+                    sweep = Math.min(FULL_W, sweep + SPEED * dt);
+                    if (zoom === -1 && prev < HMIN && sweep >= HMIN) { y0 = traceMax(HMIN); sweepY = y0; zoom = 0; }
+                }
+                draw();
+                if (sweep < FULL_W || zoom >= 0) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        }
+
+        function addUp() {                                   // add the phasors one at a time, 60 ms each
+            var id = ++adding, t0 = null, dur = Math.min(8000, Math.max(3000, 60 * N));
+            sweep = null;
+            shown = 0;
+            function step(now) {
+                if (id !== adding) return;
+                if (t0 === null) t0 = now;
+                shown = Math.min(N, N * (now - t0) / dur);
+                draw();
+                if (shown < N) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        }
+        function complete() { adding++; shown = N; sweep = null; }   // any change to the view shows the finished 100-phasor sum
+
+        function setLinear(cc, ww) {                         // a new magnified view, never narrower than the hbar scale
+            complete();
+            cLin = cc; wLin = Math.min(WMAX, ww);
+            wLin = Math.max(wLin, floorW(cLin));
+            u = 0;
+            setView();
+            draw();
+        }
+
+        function plotWidth() { return cs.clientWidth - PADL - PADR; }
+        function pixel(e) { return e.clientX - cs.getBoundingClientRect().left; }
+        function offset(px) { return ((px - PADL) / plotWidth() - 0.5) * w; }
+        function clampPx(px) { return Math.min(PADL + plotWidth(), Math.max(PADL, px)); }
+
+        cs.addEventListener('pointerdown', function (e) {
+            var px = pixel(e);
+            if (px < PADL || px > PADL + plotWidth()) return;
+            sel = { a: px, b: px };
+            cs.setPointerCapture(e.pointerId);
+        });
+        cs.addEventListener('pointermove', function (e) {
+            if (!sel) return;
+            sel.b = clampPx(pixel(e));
+            draw();
+        });
+        cs.addEventListener('pointerup', function () {
+            if (!sel) return;
+            var a = Math.min(sel.a, sel.b), b = Math.max(sel.a, sel.b), da = offset(a), db = offset(b);
+            sel = null;
+            if (b - a < 5) setLinear(c + da * (1 - 1 / 3), w / 3);   // a click: magnify 3x about that point
+            else setLinear(c + (da + db) / 2, db - da);
+        });
+        cs.addEventListener('pointercancel', function () { sel = null; draw(); });
+
+        $('pa-out').addEventListener('click', function () { setLinear(FULL_C, FULL_W); });
+        $('pa-add').addEventListener('click', addUp);
+        $('pa-log').addEventListener('input', function () { complete(); u = +this.value; setView(); draw(); });
+        $('pa-all').addEventListener('click', addAll);
+        $('pa-fixed').addEventListener('change', function () { fixed = this.checked; draw(); });
+        window.addEventListener('resize', draw);
+
+        $('pa-fixed').checked = false;
+        $('pa-all-n').textContent = '~' + sci(Math.pow(10, Math.round(Math.log10(TOTAL))), 0);
+        setLinear(FULL_C, FULL_W);
+    })();
+    </script>
 
     <!-- Multiple slit diffraction: N very narrow slits a distance D wavelengths apart (d microns), with the screen DIST wavelengths
          away (far enough for parallel rays), so P(theta) = r^2 [sin(N phi/2) / sin(phi/2)]^2 with phi = 2 pi D sin(theta).
