@@ -128,6 +128,11 @@
         .la-panel canvas, .la-ball-panel canvas { display:block; width:100%; }
         .la-controls { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px 24px; margin:14px 0 8px; }
         .pa-wide { flex:3 1 0; max-width:900px; }
+        .mr-pct { font-size:22px; font-weight:bold; color:#d62728; height:1.4em; line-height:1.4em; font-variant-numeric:tabular-nums; }
+        .mr-slider { display:flex; align-items:center; gap:10px; font-weight:normal; margin:8px 0 0; white-space:nowrap; }
+        .mr-slider input[type=range] { flex:1; min-width:0; }
+        .mr-zoom-val { color:#555; font-size:15px; min-height:1.4em; font-variant-numeric:tabular-nums; }
+        .mr-buttons { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 14px; margin:6px 0 0; }
         .pa-side { flex:2 1 0; max-width:560px; }
         @media (max-width:767px) {
             .la-ball-panel { align-self:center; }
@@ -240,6 +245,44 @@
                 <p class="lead">
                 Here are some visualizations I've been working on recently experimenting with Claude Code
                 </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <hr class="section-heading-spacer">
+                <div class="clearfix"></div>
+                <h2 class="section-heading">Feynman's Mirror</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="rt-stage">
+        <div class="rt-row">
+            <div class="la-panel pa-wide" style="max-width:1000px">
+                <h4>Path length $L$, and the paths off the mirror</h4>
+                <canvas id="mr-view" style="cursor:crosshair"></canvas>
+                <div class="dp2-status" id="mr-status" style="margin:6px 0 0; font-size:18px; line-height:1.35; min-height:1.4em; color:#000"></div>
+            </div>
+            <div class="la-panel pa-side" id="mr-side" style="max-width:440px">
+                <h4>Adding up the phasors</h4>
+                <div class="mr-pct" id="mr-pct"></div>
+                <canvas id="mr-sum" style="margin:0 auto"></canvas>
+                <label class="mr-slider">Number of phasors
+                    <input type="number" class="form-control input-sm" id="mr-n" min="2" max="10000000" step="1" value="80" style="width:8em; flex:none">
+                </label>
+                <label class="mr-slider">Add up phasors
+                    <input type="range" id="mr-step" min="0" max="80" step="1" value="0">
+                </label>
+                <label class="mr-slider">Zoom
+                    <input type="range" id="mr-zoom" min="0" max="1" step="0.001" value="0">
+                </label>
+                <div class="mr-zoom-val" id="mr-zoom-val"></div>
+                <div class="mr-buttons" id="mr-last">
+                    <label class="rt-check"><input type="checkbox" id="mr-all">Show all paths</label>                    <button type="button" class="btn btn-default btn-sm" id="mr-clear"><i class="fa fa-trash"></i> Clear</button>
+                </div>
             </div>
         </div>
     </div>
@@ -1209,6 +1252,724 @@
 
     <!-- Bootstrap Core JavaScript -->
     <script src="js/bootstrap.min.js"></script>
+
+    <!-- Feynman's mirror: a source S at (-A, HS) and a detector P at (A, HS) above a mirror along z = 0. The path that
+         reflects at x has length L(x) = |S - (x,0)| + |(x,0) - P| and its phasor sits at angle 2 pi L / LAM. L/LAM is
+         only ~5e5, so a double keeps its fractional part (the phasor's direction) to ~1e-10 of a turn at any zoom.
+         The view is the window [xc - hw, xc + hw] of the mirror, under a plot of L(x) that shares its x axis. The scene
+         uses k metres-to-pixels horizontally and k * asp vertically, where asp <= 1 squashes the full view just enough
+         to fit the browser window's height; asp is fixed under zoom, so deep in, the paths still become parallel rays.
+         Zooming is logarithmic in hw, down to hwMin(), with the center sliding from 0 to the anchor path so the anchor
+         stays at a fixed fraction of the way across until the end. The deepest window is the one whose path lengths
+         span TURNS (N - 1) LAM / N. Off axis, L is linear across it to ~1e-6 LAM, so the N evenly spread phasors step
+         by exactly 2 pi TURNS / N and close into a loop traced TURNS times. Deep in, S and P lie ~1e8 px away, so each
+         leg of a path is clipped to the visible box (Liang-Barsky) before drawing. "Show all paths" spreads N paths
+         evenly over the window; the "Add up" slider chains the first n of their phasors head to tail in the side
+         panel, revealing each path as the slider first reaches it. -->
+    <script>
+    (function () {
+        var LAM = 632.8e-9, A = 0.05, HS = 0.06, XM = 0.15;     // HeNe wavelength; S,P at x = -/+A, height HS; mirror |x| <= XM (m)
+        var N = 80, TURNS = 4;                                   // evenly spread paths; turns of their phasors across the deepest window
+        var RED = '#d62728', BLUE = '#1f77b4', OLD = '#aaa', HI = '#e6550d';
+        var PADL = 66, PADR = 16, PT = 12, PB = 50, SCT = 34, MIR = 8, ROW = 14, GAP = 12;
+        var FONT = '14px Lato, "Helvetica Neue", Helvetica, Arial, sans-serif';
+        var BOLD = 'bold 18px Lato, "Helvetica Neue", Helvetica, Arial, sans-serif';
+        var $ = function (id) { return document.getElementById(id); };
+        var c = $('mr-view'), cs = $('mr-sum'), st = $('mr-status'), sst = $('mr-pct'), side = $('mr-side');
+        var zs = $('mr-zoom'), zv = $('mr-zoom-val'), allBox = $('mr-all');
+        var blocks = [], drag = null, eatClick = false;          // blacked-out mirror segments [a, b] (m); a drag adding one
+        var ruler = null, VIO = '#6a3d9a';                       // a measurement { a, b } (m) at height y (px), dragged below the phasors
+        var stepIn = $('mr-step'), nIn = $('mr-n');
+        var NFRES = 10000, DISP = 100, model0 = null;            // above NFRES phasors: Fresnel integrals; at most DISP paths drawn
+        var paths = [], hover = null, anchor = 0, z = 0, xc = 0, hw = XM;
+        var w = 600, H = 400, span = 500, k = 1, asp = 1, PH = 150, yS0 = 0, y0 = 0, yRow = 0, yCirc = 0, RC = 20, RS = 8;
+        var sum = null;                                          // sum: { n: phasors added, max: most ever added } while adding up
+
+        function lenOf(x) { return Math.hypot(x + A, HS) + Math.hypot(x - A, HS); }
+        // PH0 turns every phasor by the same angle, chosen so the whole bare mirror's amplitude points along +x: then the
+        // phasors under the paths, the clicked circles and the chain in the sum panel all share one direction.
+        var PH0 = 0;
+        function phaseOf(x) { var r = lenOf(x) / LAM; return 2 * Math.PI * (r - Math.floor(r)) + PH0; }
+        function spread(x, h) {                                  // longest minus shortest path over [x - h, x + h]; L is convex
+            var l = lenOf(x - h), r = lenOf(x + h), lo = Math.min(l, r), hi = Math.max(l, r);
+            if (x - h < 0 && x + h > 0) lo = Math.min(lo, lenOf(0));
+            return hi - lo;
+        }
+        // Near the center the deepest window is instead centered on x = 0 and reaches out until L has grown by CORNU LAM
+        // on each side (Fresnel u ~ +/-4.5), so the chain shows the whole Cornu spiral, both ends coiled into their eyes.
+        var CORNU = 5, ZONE = 0.005;                             // turns out to each end; anchors within ZONE (m) of 0 use it
+        function central() { return Math.abs(anchor) < ZONE; }
+        function hwMin() {                                       // the window whose N phasors make TURNS full turns (bisection in log h)
+            var target = central() ? CORNU * LAM : TURNS * LAM * (N - 1) / N, x0 = central() ? 0 : anchor, a = 1e-10, b = XM, m;
+            for (var i = 0; i < 64; i++) { m = Math.sqrt(a * b); if (spread(x0, m) < target) a = m; else b = m; }
+            return Math.sqrt(a * b);
+        }
+
+        function setZoom(v) {
+            z = Math.min(1, Math.max(0, v));
+            hw = XM * Math.pow(hwMin() / XM, z);
+            var x0 = central() ? 0 : anchor;
+            xc = z === 0 ? 0 : x0 - x0 / XM * (1 - z) * hw;
+            zs.value = z;
+            zv.textContent = 'view ' + width(2 * hw) + ' wide';
+        }
+
+        function room() {                                        // browser height below the fixed navbar
+            var nav = document.querySelector('.navbar-fixed-top');
+            return window.innerHeight - (nav ? nav.offsetHeight : 0) - 12;
+        }
+
+        function layout() {
+            w = c.clientWidth; span = w - PADL - PADR;
+            k = span / (2 * hw);
+            RS = Math.min(ROW - 1, Math.max(7, 0.9 * span / Math.max(1, Math.min(N, DISP) - 1)));   // neighbours may overlap a little
+            RC = Math.round(Math.min(24, Math.max(14, w * 0.022)));
+            var fixed = PT + PB + SCT + MIR + 4 + 2 * ROW + GAP + 2 * RC + 8;
+            var plot = Math.min(220, Math.max(120, w * 0.2)), full = HS * span / (2 * XM), scene = full;
+            var fit = room() - 40 - st.offsetHeight - 8 - fixed;   // less the panel heading and the status lines
+            if (plot + scene > fit) {                            // shrink the plot and squash the scene to fit
+                var f = Math.max(140, fit) / (plot + scene);
+                plot *= f; scene *= f;
+            }
+            PH = Math.round(plot); asp = scene / full;
+            yS0 = PT + PH + PB;                                  // top of the scene
+            y0 = yS0 + SCT + scene;                              // the mirror, low enough to fit S and P in the full view
+            yRow = y0 + MIR + 4 + ROW;
+            yCirc = yRow + ROW + GAP + RC;
+            H = Math.round(yCirc + RC + 8);
+        }
+        function Xd(d) { return PADL + (d / hw + 1) / 2 * span; }   // pixel of the point at offset d from the view center
+        function X(x) { return Xd(x - xc); }
+        function lo() { return Math.max(-XM, xc - hw); }
+        function hi() { return Math.min(XM, xc + hw); }
+        function xAt(px) { return Math.min(hi(), Math.max(lo(), xc + ((px - PADL) / span * 2 - 1) * hw)); }
+        function inView(x) { return Math.abs(x - xc) <= hw * 1.0001; }
+        function blocked(x) {                                    // on a black segment, or on the one being dragged out
+            if (drag && drag.moved && !drag.ruler && x >= Math.min(drag.a, drag.b) && x <= Math.max(drag.a, drag.b)) return true;
+            return blocks.some(function (b) { return x >= b[0] && x <= b[1]; });
+        }
+        // ---- Adding up: directly up to NFRES phasors, above that as the continuum limit with Fresnel integrals ----
+        // Each phasor counts for the stretch of mirror it stands for, (window width) / N, so the sum approximates
+        // int exp(i phase) dx over the window. Every sum is then divided by AMP, that integral over the whole bare
+        // 30 cm mirror: |sum| = 1 is the full answer (and points along +x), and a zoomed-in window gives a tiny sum.
+
+        // C(u) = int_0^u cos(pi t^2/2) dt and S(u) with sin: power series below 3.5, asymptotic expansion above
+        // (Abramowitz & Stegun 7.3.27-28). Both agree to ~3e-10 at the switch.
+        function fresnelCS(u) {
+            var sg = u < 0 ? -1 : 1, x = Math.abs(u), m;
+            if (x < 3.5) {
+                var zz = Math.PI * x * x / 2, term = x, cc = 0, ss = 0;
+                for (m = 0; m < 300; m++) {
+                    var t = term / (2 * m + 1);
+                    if (m % 4 === 0) cc += t; else if (m % 4 === 1) ss += t; else if (m % 4 === 2) cc -= t; else ss -= t;
+                    term *= zz / (m + 1);
+                    if (m > zz && term < 1e-17) break;
+                }
+                return [sg * cc, sg * ss];
+            }
+            var ww = Math.PI * x * x, w2 = ww * ww, f = 0, gg = 0, tf = 1, tg = 1 / ww;
+            for (m = 0; m < 60; m++) {
+                f += tf; gg += tg;
+                var nf = -tf * (4 * m + 1) * (4 * m + 3) / w2, ng = -tg * (4 * m + 3) * (4 * m + 5) / w2;
+                if (Math.abs(nf) >= Math.abs(tf) || Math.abs(nf) < 1e-17) break;
+                tf = nf; tg = ng;
+            }
+            f /= Math.PI * x; gg /= Math.PI * x;
+            var p = Math.PI * x * x / 2, sp = Math.sin(p), cp = Math.cos(p);
+            return [sg * (0.5 + f * sp - gg * cp), sg * (0.5 - f * cp - gg * sp)];
+        }
+        // int_{t0}^{t1} exp(i (al + be t + ga t^2)) dt as [re, im], ga > 0 (L is convex): complete the square and use
+        // Fresnel integrals, or plain linear phase when the quadratic term is negligible across the piece.
+        function quadInt(al, be, ga, t0, t1) {
+            var hh = t1 - t0;
+            if (ga * hh * hh < 1e-4) {
+                if (Math.abs(be * hh) < 1e-8) return [Math.cos(al) * hh, Math.sin(al) * hh];
+                var a1 = al + be * t1, a0 = al + be * t0;
+                return [(Math.sin(a1) - Math.sin(a0)) / be, -(Math.cos(a1) - Math.cos(a0)) / be];
+            }
+            var kk = Math.sqrt(2 * ga / Math.PI), sh = be / (2 * ga);
+            var F1 = fresnelCS(kk * (t1 + sh)), F0 = fresnelCS(kk * (t0 + sh));
+            var dc = (F1[0] - F0[0]) / kk, ds = (F1[1] - F0[1]) / kk, ph = al - be * be / (4 * ga), co = Math.cos(ph), si = Math.sin(ph);
+            return [co * dc - si * ds, si * dc + co * ds];
+        }
+        function dLen(x) { return (x + A) / Math.hypot(x + A, HS) + (x - A) / Math.hypot(x - A, HS); }
+        function d2Len(x) { var r1 = Math.hypot(x + A, HS), r2 = Math.hypot(x - A, HS); return HS * HS / (r1 * r1 * r1) + HS * HS / (r2 * r2 * r2); }
+        var HPIECE = 1.7e-4;                                     // |L'''| < 480 /m^2 keeps the dropped cubic phase under ~1e-3 rad
+
+        function cutList() {                                     // black segments, with the one being dragged out, in order
+            var cuts = blocks.slice();
+            if (drag && drag.moved && !drag.ruler) cuts.push([Math.min(drag.a, drag.b), Math.max(drag.a, drag.b)]);
+            return cuts.sort(function (p, q) { return p[0] - q[0]; });
+        }
+        function openIntervals(a, b) {                           // the parts of [a, b] not blacked out
+            var out = [], s = a;
+            cutList().forEach(function (q) {
+                if (q[1] <= s || q[0] >= b) return;
+                if (q[0] > s) out.push([s, Math.min(q[0], b)]);
+                s = Math.max(s, q[1]);
+            });
+            if (s < b) out.push([s, b]);
+            return out;
+        }
+
+        function piecesOver(ivs) {                               // quadratic-phase pieces covering the intervals
+            var pc = [];
+            ivs.forEach(function (iv) {
+                var n = Math.max(1, Math.ceil((iv[1] - iv[0]) / HPIECE));
+                for (var j = 0; j < n; j++) {
+                    var x0 = iv[0] + (iv[1] - iv[0]) * j / n, x1 = iv[0] + (iv[1] - iv[0]) * (j + 1) / n, m = (x0 + x1) / 2;
+                    pc.push({ x0: x0, x1: x1, m: m, al: phaseOf(m), be: 2 * Math.PI * dLen(m) / LAM, ga: Math.PI * d2Len(m) / LAM });
+                }
+            });
+            return pc;
+        }
+        var AMP = null;
+        function norm(re, im) {                                  // divide by |AMP|, the size of the whole bare mirror's amplitude
+            if (!AMP) {                                          // first use: find AMP with PH0 = 0, then set PH0 to turn it onto +x
+                AMP = [0, 0];
+                piecesOver([[-XM, XM]]).forEach(function (q) {
+                    var v = quadInt(q.al, q.be, q.ga, q.x0 - q.m, q.x1 - q.m); AMP[0] += v[0]; AMP[1] += v[1];
+                });
+                PH0 = -Math.atan2(AMP[1], AMP[0]);
+            }
+            var d = Math.hypot(AMP[0], AMP[1]);
+            return [re / d, im / d];
+        }
+
+        // Everything the sum needs for the current view, rebuilt only when the view, N or the black segments change.
+        // na reflecting samples, and xAt(k), the k-th of them. Up to NFRES they are listed with their running sums.
+        // Beyond, nothing grows with N: xAt skips the index ranges the black segments cover, and the sums come from
+        // the quadratic-phase pieces of open mirror.
+        function model() {
+            var dk = drag && drag.moved && !drag.ruler ? drag.a + ',' + drag.b : '';
+            var key = [xc, hw, N, JSON.stringify(blocks), dk].join('|');
+            if (model0 && model0.key === key) return model0;
+            norm(0, 0);                                          // computes AMP on first use, even if every sample is blocked
+            var a = lo(), b = hi(), D = (b - a) / (N - 1), i, M = { key: key, a: a, b: b, cont: N > NFRES };
+            if (!M.cont) {                                       // running sums, each phasor standing for (b - a) / N of mirror
+                var act = [];
+                for (i = 0; i < N; i++) { var x = a + D * i; if (!blocked(x)) act.push(x); }
+                M.na = act.length;
+                M.xAt = function (k) { return act[k]; };
+                M.re = new Float64Array(act.length + 1); M.im = new Float64Array(act.length + 1);
+                for (i = 0; i < act.length; i++) {
+                    var p = phaseOf(act[i]), v = norm(Math.cos(p) * (b - a) / N, Math.sin(p) * (b - a) / N);
+                    M.re[i + 1] = M.re[i] + v[0]; M.im[i + 1] = M.im[i] + v[1];
+                }
+            } else {
+                var rng = [];                                    // sample indices under black segments, merged
+                cutList().forEach(function (q) {
+                    var i0 = Math.max(0, Math.ceil((q[0] - a) / D - 1e-9)), i1 = Math.min(N - 1, Math.floor((q[1] - a) / D + 1e-9));
+                    if (i1 < i0) return;
+                    var last = rng[rng.length - 1];
+                    if (last && i0 <= last[1] + 1) last[1] = Math.max(last[1], i1); else rng.push([i0, i1]);
+                });
+                M.na = N;
+                rng.forEach(function (r) { M.na -= r[1] - r[0] + 1; });
+                M.xAt = function (k) { for (var j = 0; j < rng.length && rng[j][0] <= k; j++) k += rng[j][1] - rng[j][0] + 1; return a + D * k; };
+                M.pc = piecesOver(openIntervals(a, b)); M.turns = 0;
+                M.cre = [0]; M.cim = [0];
+                M.pc.forEach(function (q, j) {
+                    var v = norm.apply(null, quadInt(q.al, q.be, q.ga, q.x0 - q.m, q.x1 - q.m));
+                    M.cre.push(M.cre[j] + v[0]); M.cim.push(M.cim[j] + v[1]);
+                    M.turns += Math.abs(q.be) * (q.x1 - q.x0) / (2 * Math.PI);
+                });
+            }
+            model0 = M;
+            return M;
+        }
+        function integralTo(M, x) {                              // continuum: the sum over open mirror from a to x
+            var pc = M.pc, l = 0, r = pc.length - 1, i = -1;
+            while (l <= r) { var mid = (l + r) >> 1; if (pc[mid].x0 <= x) { i = mid; l = mid + 1; } else r = mid - 1; }
+            if (i < 0) return [0, 0];
+            var q = pc[i];
+            if (x >= q.x1) return [M.cre[i + 1], M.cim[i + 1]];
+            var v = norm.apply(null, quadInt(q.al, q.be, q.ga, q.x0 - q.m, x - q.m));
+            return [M.cre[i] + v[0], M.cim[i] + v[1]];
+        }
+        function partial(M, n) {                                 // the sum of the first n reflecting phasors
+            if (!M.cont) return [M.re[n], M.im[n]];
+            return n ? integralTo(M, n === M.na ? M.b : M.xAt(n - 1)) : [0, 0];
+        }
+        function chainOf(M) {                                    // the whole head-to-tail chain, sampled for drawing
+            if (M.chain) return M.chain;
+            var ch = { x: [], re: [], im: [] }, i;
+            if (!M.cont) for (i = 0; i <= M.na; i++) { ch.x.push(i); ch.re.push(M.re[i]); ch.im.push(M.im[i]); }
+            else {
+                var K = Math.min(20000, Math.max(1000, Math.ceil(24 * M.turns)));
+                for (i = 0; i <= K; i++) {
+                    var x = M.a + (M.b - M.a) * i / K, v = integralTo(M, x);
+                    ch.x.push(x); ch.re.push(v[0]); ch.im.push(v[1]);
+                }
+            }
+            return (M.chain = ch);
+        }
+        function traceOf(M) {                                    // |sum| against phasors added, at up to 400 points
+            if (M.trace) return M.trace;
+            var na = M.na, K = Math.min(na, 400), tr = { n: [], r: [] };
+            for (var j = 0; j <= K; j++) {
+                var n = K ? Math.round(j * na / K) : 0, v = partial(M, n);
+                tr.n.push(n); tr.r.push(Math.hypot(v[0], v[1]));
+            }
+            return (M.trace = tr);
+        }
+        function addBlock(a, b) {                                // add [a, b], merging any segments it overlaps
+            var out = [], s = [Math.min(a, b), Math.max(a, b)];
+            blocks.forEach(function (q) {
+                if (q[1] < s[0] || q[0] > s[1]) out.push(q);
+                else s = [Math.min(s[0], q[0]), Math.max(s[1], q[1])];
+            });
+            out.push(s);
+            blocks = out.sort(function (p, q) { return p[0] - q[0]; });
+        }
+        function blockAt(px) {                                   // the segment drawn under pixel column px (3 px of slack)
+            for (var i = 0; i < blocks.length; i++) if (px >= X(blocks[i][0]) - 3 && px <= X(blocks[i][1]) + 3) return i;
+            return -1;
+        }
+
+        function setup(cv, wd, ht) {
+            var d = window.devicePixelRatio || 1;
+            if (cv.width !== Math.round(wd * d) || cv.height !== Math.round(ht * d)) {
+                cv.width = Math.round(wd * d); cv.height = Math.round(ht * d);
+                cv.style.height = ht + 'px';
+            }
+            var g = cv.getContext('2d');
+            g.setTransform(d, 0, 0, d, 0, 0);
+            g.clearRect(0, 0, wd, ht);
+            return g;
+        }
+
+        function niceStep(range, n) {
+            var raw = range / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+            return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+        }
+        function tickText(v, step) {
+            var s = v.toFixed(Math.max(0, -Math.floor(Math.log10(step) + 1e-9)));
+            return /^-0(\.0*)?$/.test(s) ? s.slice(1) : s;
+        }
+        function unitFor(r) {                                    // absolute cm for wide ranges, else offsets in a fitting unit
+            if (r >= 0.01) return { U: 0.01, name: 'cm', abs: true };
+            if (r >= 0.002) return { U: 1e-3, name: 'mm' };
+            if (r >= 30 * LAM) return { U: 1e-6, name: 'µm' };
+            return { U: LAM, name: 'λ' };
+        }
+        function num(v, dp) { return v.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp }); }
+        function width(d) {
+            if (d >= 0.01) return num(d * 100, 1) + ' cm';
+            if (d >= 1e-3) return num(d * 1e3, 2) + ' mm';
+            if (d >= 30 * LAM) return num(d * 1e6, 1) + ' µm';
+            return num(d / LAM, 1) + ' λ (' + num(d * 1e6, 2) + ' µm)';
+        }
+
+        function arrowHead(g, x1, y1, x2, y2, size) {           // a head at (x2, y2), pointing along (x1, y1) -> (x2, y2)
+            var a = Math.atan2(y2 - y1, x2 - x1);
+            g.beginPath();
+            g.moveTo(x2, y2);
+            g.lineTo(x2 - size * Math.cos(a - 0.4), y2 - size * Math.sin(a - 0.4));
+            g.lineTo(x2 - size * Math.cos(a + 0.4), y2 - size * Math.sin(a + 0.4));
+            g.closePath(); g.fill();
+        }
+
+        function clip(x1, y1, x2, y2, L, T, R, B) {             // Liang-Barsky: the part of a segment inside a box
+            var dx = x2 - x1, dy = y2 - y1, t0 = 0, t1 = 1;
+            var p = [-dx, dx, -dy, dy], q = [x1 - L, R - x1, y1 - T, B - y1];
+            for (var i = 0; i < 4; i++) {
+                if (p[i] === 0) { if (q[i] < 0) return null; continue; }
+                var r = q[i] / p[i];
+                if (p[i] < 0) { if (r > t1) return null; if (r > t0) t0 = r; }
+                else { if (r < t0) return null; if (r < t1) t1 = r; }
+            }
+            return [x1 + t0 * dx, y1 + t0 * dy, x1 + t1 * dx, y1 + t1 * dy];
+        }
+
+        function drawPath(g, x, color, lw, dash, arrows) {
+            var top = y0 - HS * k * asp, mx = X(x);
+            g.strokeStyle = color; g.fillStyle = color; g.lineWidth = lw; g.lineJoin = 'round';
+            [[X(-A), top, mx, y0], [mx, y0, X(A), top]].forEach(function (s) {
+                var q = clip(s[0], s[1], s[2], s[3], PADL, yS0, w - PADR, y0 + 1);
+                if (!q) return;
+                g.setLineDash(dash || []);
+                g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(q[2], q[3]); g.stroke();
+                g.setLineDash([]);
+                if (arrows && Math.hypot(q[2] - q[0], q[3] - q[1]) > 30)   // direction of travel, mid-leg
+                    arrowHead(g, q[0], q[1], (q[0] + q[2]) / 2, (q[1] + q[3]) / 2, 5 + 2 * lw);
+            });
+            if (inView(x) && !dash) { g.beginPath(); g.arc(mx, y0, lw + 2, 0, 2 * Math.PI); g.fill(); }
+        }
+
+        function drawPhasor(g, x, color, lw) {                  // the big phasor clock for a clicked path
+            var cx = Math.min(w - RC - 2, Math.max(RC + 2, X(x))), cy = yCirc;
+            var ph = phaseOf(x), r = RC - 3;
+            g.strokeStyle = color; g.lineWidth = 1;
+            g.setLineDash([2, 3]);
+            g.beginPath(); g.moveTo(X(x), y0 + MIR); g.lineTo(cx, cy - RC); g.stroke();
+            g.setLineDash([]);
+            g.fillStyle = 'rgba(255,255,255,0.85)';
+            g.beginPath(); g.arc(cx, cy, RC, 0, 2 * Math.PI); g.fill(); g.stroke();
+            g.strokeStyle = '#ddd';
+            g.beginPath(); g.moveTo(cx - RC, cy); g.lineTo(cx + RC, cy); g.moveTo(cx, cy - RC); g.lineTo(cx, cy + RC); g.stroke();
+            var ex = cx + r * Math.cos(ph), ey = cy - r * Math.sin(ph);
+            g.strokeStyle = color; g.fillStyle = color; g.lineWidth = lw;
+            g.beginPath(); g.moveTo(cx, cy); g.lineTo(ex, ey); g.stroke();
+            arrowHead(g, cx, cy, ex, ey, 4 + 2 * lw);
+        }
+
+        function smallPhasor(g, x, color, lw) {                 // the row of phasors for the evenly spread paths
+            var cx = X(x), ph = phaseOf(x), ex = cx + RS * Math.cos(ph), ey = yRow - RS * Math.sin(ph);
+            g.strokeStyle = color; g.fillStyle = color; g.lineWidth = lw;
+            g.beginPath(); g.moveTo(cx, yRow); g.lineTo(ex, ey); g.stroke();
+            arrowHead(g, cx, yRow, ex, ey, Math.min(6, 2 + RS * 0.4));
+        }
+
+        function drawPlot(g, xs, cur, curve) {
+            var a = lo(), b = hi(), ux = z === 1 ? { U: LAM, name: 'λ' } : unitFor(2 * hw), x0 = ux.abs ? 0 : xc, v;   // max zoom: in λ
+            var samp = [a, b]; if (a < 0 && b > 0) samp.push(0);    // L is convex: its extremes over the window are here
+            var Ls = samp.map(lenOf), uy = unitFor(Math.max.apply(null, Ls) - Math.min.apply(null, Ls)), Lc = lenOf(xc);
+            var yv = uy.abs ? function (x) { return lenOf(x) / uy.U; } : function (x) { return (lenOf(x) - Lc) / uy.U; };
+            var vs = samp.map(yv), ylo = Math.min.apply(null, vs), yhi = Math.max.apply(null, vs);
+            if (yhi - ylo < 1 && uy.U === LAM) { v = (yhi + ylo) / 2; ylo = v - 0.5; yhi = v + 0.5; }  // flat: show at least 1 wavelength
+            v = 0.08 * (yhi - ylo); ylo -= v; yhi += v;
+            var Yp = function (y) { return PT + (yhi - y) / (yhi - ylo) * PH; }, B = PT + PH;
+
+            g.font = FONT; g.lineWidth = 1;
+            var sy = niceStep(yhi - ylo, 5);
+            g.textAlign = 'right'; g.textBaseline = 'middle';
+            for (v = Math.ceil(ylo / sy - 1e-9) * sy; v <= yhi; v += sy) {
+                g.strokeStyle = '#eee'; g.beginPath(); g.moveTo(PADL, Yp(v)); g.lineTo(w - PADR, Yp(v)); g.stroke();
+                g.fillStyle = '#555'; g.fillText(tickText(v, sy), PADL - 6, Yp(v));
+            }
+            var sx = niceStep(2 * hw / ux.U, 6), ta = (a - x0) / ux.U, tb = (b - x0) / ux.U;
+            g.textAlign = 'center'; g.textBaseline = 'top';
+            for (v = Math.ceil(ta / sx - 1e-9) * sx; v <= tb + 1e-9 * sx; v += sx) {
+                var px = Xd(x0 - xc + v * ux.U);
+                g.strokeStyle = '#eee'; g.beginPath(); g.moveTo(px, PT); g.lineTo(px, B); g.stroke();
+                g.strokeStyle = '#999'; g.beginPath(); g.moveTo(px, B); g.lineTo(px, B + 5); g.stroke();
+                g.fillStyle = '#555'; g.fillText(tickText(v, sx), px, B + 7);
+            }
+            g.strokeStyle = '#000';
+            g.beginPath(); g.moveTo(PADL, PT); g.lineTo(PADL, B); g.lineTo(w - PADR, B); g.stroke();
+            g.fillStyle = '#000';
+            g.fillText(ux.abs ? 'position on the mirror, x (cm)'
+                : 'x − x₀ (' + ux.name + '),   x₀ = ' + num(xc * 100, 6) + ' cm', PADL + span / 2, B + 26);
+            g.save();
+            g.translate(14, PT + PH / 2); g.rotate(-Math.PI / 2);
+            g.textBaseline = 'middle';
+            g.fillText(uy.abs ? 'L (cm)' : 'L − L₀ (' + uy.name + ')', 0, 0);
+            g.restore();
+
+            g.save();
+            g.beginPath(); g.rect(PADL - 7, PT - 7, span + 14, PH + 14); g.clip();
+            if (curve) {                                         // the continuous curve
+                g.strokeStyle = '#000'; g.lineWidth = 1.5; g.lineJoin = 'round';
+                g.beginPath();
+                for (var i = 0; i <= 300; i++) { var x = a + (b - a) * i / 300; g.lineTo(X(x), Yp(yv(x))); }
+                g.stroke();
+            }
+            g.fillStyle = '#999';                                // a dot for each gray path shown, then the current one
+            xs.forEach(function (x) { g.beginPath(); g.arc(X(x), Yp(yv(x)), 2.5, 0, 2 * Math.PI); g.fill(); });
+            if (cur !== null) { g.fillStyle = HI; g.beginPath(); g.arc(X(cur), Yp(yv(cur)), 4.5, 0, 2 * Math.PI); g.fill(); }
+            if (hover !== null) {
+                g.strokeStyle = '#888'; g.lineWidth = 1; g.setLineDash([5, 4]);
+                g.beginPath(); g.moveTo(X(hover), PT); g.lineTo(X(hover), B); g.stroke();
+                g.setLineDash([]);
+            }
+            var n = paths.length;
+            paths.forEach(function (x, j) {
+                if (!inView(x)) return;
+                g.fillStyle = j === n - 1 ? RED : j === n - 2 ? BLUE : OLD;
+                g.strokeStyle = '#fff'; g.lineWidth = 1.5;
+                g.beginPath(); g.arc(X(x), Yp(yv(x)), j >= n - 2 ? 6 : 4.5, 0, 2 * Math.PI); g.fill(); g.stroke();
+            });
+            g.restore();
+        }
+
+        function drawScene(g) {
+            var ml = Math.max(PADL, X(-XM)), mr = Math.min(w - PADR, X(XM));
+            var grad = g.createLinearGradient(0, y0, 0, y0 + MIR);
+            grad.addColorStop(0, '#eef2f4'); grad.addColorStop(1, '#9aa8b0');
+            g.fillStyle = grad; g.fillRect(ml, y0, mr - ml, MIR);
+            g.strokeStyle = '#555'; g.lineWidth = 2;
+            g.beginPath(); g.moveTo(ml, y0); g.lineTo(mr, y0); g.stroke();
+            function bar(a, b) {                                 // a black segment, at least 2 px wide so it stays visible
+                var l = Math.max(ml, X(a)), r = Math.min(mr, X(b));
+                if (r < ml || l > mr) return;
+                if (r - l < 2) { l = (l + r) / 2 - 1; r = l + 2; }
+                g.fillRect(l, y0 - 2, r - l, MIR + 3);
+            }
+            g.fillStyle = '#000';
+            blocks.forEach(function (q) { bar(q[0], q[1]); });
+            if (drag && drag.moved && !drag.ruler) { g.fillStyle = 'rgba(0,0,0,0.45)'; bar(Math.min(drag.a, drag.b), Math.max(drag.a, drag.b)); }
+            g.fillStyle = '#555'; g.font = FONT; g.textAlign = 'left'; g.textBaseline = 'middle';
+            g.fillText('mirror', 4, y0 + MIR / 2);
+            if (allBox.checked || sum) g.fillText('phasors', 4, yRow);
+        }
+
+        function snapX(x) {                                      // to the nearest black-strip edge within 6 px, if any
+            var best = x, d = 6;
+            blocks.forEach(function (q) {
+                [q[0], q[1]].forEach(function (e) { var t = Math.abs(X(e) - X(x)); if (t < d) { d = t; best = e; } });
+            });
+            return best;
+        }
+        function rulerY(py) { return Math.min(H - 8, Math.max(yRow + ROW + 12, py)); }
+        function inRulerZone(e) { return e.clientY - c.getBoundingClientRect().top > yRow + ROW + 2; }
+
+        function drawRuler(g) {
+            var l = X(Math.min(ruler.a, ruler.b)), r = X(Math.max(ruler.a, ruler.b)), y = rulerY(ruler.y);
+            g.strokeStyle = VIO; g.fillStyle = VIO; g.lineWidth = 1;
+            g.setLineDash([3, 3]);                               // guides up to the mirror
+            g.beginPath(); g.moveTo(l, y0 + MIR); g.lineTo(l, y); g.moveTo(r, y0 + MIR); g.lineTo(r, y); g.stroke();
+            g.setLineDash([]); g.lineWidth = 2;
+            g.beginPath(); g.moveTo(l, y); g.lineTo(r, y);
+            g.moveTo(l, y - 6); g.lineTo(l, y + 6); g.moveTo(r, y - 6); g.lineTo(r, y + 6); g.stroke();
+            var text = num(Math.abs(ruler.b - ruler.a) * 1e6, 3) + ' µm';
+            g.font = 'bold 15px Lato, "Helvetica Neue", Helvetica, Arial, sans-serif';
+            var tw = g.measureText(text).width, tx = Math.min(w - PADR - tw / 2 - 4, Math.max(PADL + tw / 2 + 4, (l + r) / 2));
+            g.fillStyle = 'rgba(255,255,255,0.9)'; g.fillRect(tx - tw / 2 - 4, y - 24, tw + 8, 18);
+            g.fillStyle = VIO; g.textAlign = 'center'; g.textBaseline = 'bottom';
+            g.fillText(text, tx, y - 8);
+        }
+
+        function drawSources(g) {
+            var top = y0 - HS * k * asp;
+            if (top < yS0 - 1) return;                           // off screen once zoomed in
+            [[-A, 'S'], [A, 'P']].forEach(function (q) {
+                g.fillStyle = '#000'; g.strokeStyle = '#fff'; g.lineWidth = 2;
+                g.beginPath(); g.arc(X(q[0]), top, 6, 0, 2 * Math.PI); g.fill(); g.stroke();
+                g.font = BOLD; g.textAlign = 'center'; g.textBaseline = 'bottom';
+                g.fillText(q[1], X(q[0]), top - 10);
+            });
+        }
+
+        function draw() {
+            layout();
+            var M = model(), na = M.na;                          // the slider steps over blacked-out paths
+            if (sum) {                                           // segments added or removed: keep the sum where it was,
+                sum.n = sum.n === sum.len ? na : Math.min(sum.n, na);         // staying at the end if it was there
+                sum.max = sum.max === sum.len ? na : Math.min(sum.max, na);
+                sum.len = na;
+            }
+            stepIn.max = na;
+            if (sum) stepIn.value = sum.n;
+            var g = setup(c, w, H), n = paths.length, all = !!(allBox.checked || sum), cur = sum ? sum.n - 1 : -1, i, j;
+            var nShown = sum ? sum.max : all ? na : 0;           // while adding up, the paths the slider has reached so far
+            var stp = Math.max(1, Math.ceil(nShown / DISP)), vis = [];   // drawn: at most about DISP of them
+            for (j = 0; j < nShown; j += stp) vis.push(j);
+            var curX = cur >= 0 ? M.xAt(cur) : null;
+            drawPlot(g, vis.map(M.xAt), curX, all);
+            drawScene(g);
+            if (vis.length) {
+                g.globalAlpha = 0.35;
+                vis.forEach(function (k) { drawPath(g, M.xAt(k), '#666', 1); });
+                g.globalAlpha = 1;
+                if (curX !== null) drawPath(g, curX, HI, 2.5, null, true);
+                vis.forEach(function (k) {                       // darker gray: in the sum; lighter: passed, then stepped back over
+                    if (k !== cur) smallPhasor(g, M.xAt(k), sum && k >= sum.n ? '#c4c4c4' : '#777', 1.2);
+                });
+                if (curX !== null) smallPhasor(g, curX, HI, 2.2);
+            }
+            g.globalAlpha = 0.45;                                // older clicked paths, faded
+            for (i = 0; i < n - 2; i++) { drawPath(g, paths[i], OLD, 1.5, null, true); if (inView(paths[i])) drawPhasor(g, paths[i], OLD, 1.5); }
+            g.globalAlpha = 1;
+            if (hover !== null) drawPath(g, hover, '#888', 1.5, [6, 5]);
+            if (n >= 2) { drawPath(g, paths[n - 2], BLUE, 2, null, true); if (inView(paths[n - 2])) drawPhasor(g, paths[n - 2], BLUE, 2); }
+            if (n >= 1) { drawPath(g, paths[n - 1], RED, 3, null, true); if (inView(paths[n - 1])) drawPhasor(g, paths[n - 1], RED, 2.5); }
+            drawSources(g);
+            if (ruler) drawRuler(g);
+            if (!n && hover === null && !all) {
+                g.fillStyle = '#888'; g.font = FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+                g.fillText('Click anywhere to send light off that point of the mirror', PADL + span / 2, (yS0 + y0) / 2 + 20);
+            }
+            drawSum();
+        }
+
+        function drawSum() {
+            // Size the square so the last row of controls (Show all paths, Clear) sits level with the mirror on the left.
+            // Both offsets below are independent of the square's size, so one measurement settles it.
+            var cr = cs.getBoundingClientRect(), lr = $('mr-last').getBoundingClientRect(), vr = c.getBoundingClientRect();
+            var below = (lr.top + lr.bottom) / 2 - cr.bottom, ht, wd = cs.parentNode.clientWidth;
+            if (cr.top > vr.bottom) ht = room() - (side.offsetHeight - cs.offsetHeight);   // stacked on a narrow screen
+            else ht = vr.top + y0 + MIR / 2 - below - cr.top;
+            ht = Math.round(Math.max(220, ht));
+            cs.style.width = wd + 'px';
+            var g = setup(cs, wd, ht), TR = Math.round(Math.min(150, 0.36 * ht)), top = ht - TR;
+            var R = 0.46 * Math.min(wd, top), ox = wd / 2, oy = top / 2, mx = 0, my = 0, zoom = 1;   // R: the |sum| = 1 circle
+            g.font = FONT;
+            if (!sum) {
+                g.fillStyle = '#888'; g.textAlign = 'center'; g.textBaseline = 'middle';
+                g.fillText('Drag the slider below to add', wd / 2, ht / 2 - 10);
+                g.fillText('the paths’ phasors head to tail', wd / 2, ht / 2 + 10);
+                sst.innerHTML = '';
+                return;
+            }
+            var M = model(), n = sum.n, ch = chainOf(M), S = partial(M, n), len = Math.hypot(S[0], S[1]), j;
+            var bx0 = 0, bx1 = 0, by0 = 0, by1 = 0;              // the whole chain's extent, so the scale holds while sliding
+            for (j = 0; j < ch.re.length; j++) {
+                bx0 = Math.min(bx0, ch.re[j]); bx1 = Math.max(bx1, ch.re[j]); by0 = Math.min(by0, ch.im[j]); by1 = Math.max(by1, ch.im[j]);
+            }
+            var ext = Math.max(bx1 - bx0, by1 - by0, 1e-300);
+            if (ext < 0.25) {                                    // a small chain: zoom in on it, leaving the circle off scale
+                zoom = 0.85 * 2 * 0.46 / ext;
+                mx = (bx0 + bx1) / 2; my = (by0 + by1) / 2;
+            } else zoom = 1 / Math.max(1, -bx0, bx1, -by0, by1); // fit both the circle and the chain, centered on 0
+            var sc = R * zoom, P = function (re, im) { return [ox + (re - mx) * sc, oy - (im - my) * sc]; };
+            var unit = (M.b - M.a) / N / Math.hypot(AMP[0], AMP[1]);   // one phasor's length, as a share of the full amplitude
+            var pv = 100 * len, sup = function (s) { return s.replace(/./g, function (ch) { return '⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(ch)]; }); };
+            if (pv >= 1) sst.textContent = num(pv, 1) + '%';
+            else if (pv >= 1e-3 || pv === 0) sst.textContent = String(+pv.toPrecision(2)) + '%';
+            else { var ex = Math.floor(Math.log10(pv)); sst.textContent = (pv / Math.pow(10, ex)).toFixed(1) + ' × 10' + sup(String(ex)) + ' %'; }
+
+            g.save();
+            g.beginPath(); g.rect(0, 0, wd, top); g.clip();
+            var o = P(0, 0), u, v, step = sc * unit, head = Math.max(3, Math.min(8, step * 0.35));   // step: one phasor, in px
+            g.strokeStyle = '#eee'; g.lineWidth = 1;
+            g.beginPath(); g.moveTo(0, o[1]); g.lineTo(wd, o[1]); g.moveTo(o[0], 0); g.lineTo(o[0], top); g.stroke();
+            if (sc < 1e6) {                                      // the |sum| = 1 circle, wherever it falls
+                g.strokeStyle = '#999'; g.setLineDash([5, 5]);
+                g.beginPath(); g.arc(o[0], o[1], sc, 0, 2 * Math.PI); g.stroke();
+                g.setLineDash([]);
+            }
+            g.fillStyle = '#777'; g.textAlign = 'right'; g.textBaseline = 'bottom';
+            g.fillText(zoom > 1 ? 'zoomed ×' + (zoom < 1e4 ? String(+zoom.toPrecision(2)) : zoom.toExponential(1).replace('e+', 'e'))
+                + '; dashed |sum| = 1 off scale' : 'dashed: |sum| = 1, the whole mirror', wd - 4, top - 2);
+            if (!M.cont && N <= 400) {                           // few enough to draw as arrows
+                for (j = 0; j < n; j++) {
+                    u = P(ch.re[j], ch.im[j]); v = P(ch.re[j + 1], ch.im[j + 1]);
+                    var col = j === n - 1 ? HI : '#333';
+                    g.strokeStyle = col; g.fillStyle = col; g.lineWidth = j === n - 1 ? 2.5 : 1.5;
+                    g.beginPath(); g.moveTo(u[0], u[1]); g.lineTo(v[0], v[1]); g.stroke();
+                    if (head * 2 < step) arrowHead(g, u[0], u[1], v[0], v[1], head);
+                }
+            } else {                                             // otherwise as a curve, up to the slider
+                var xe = M.cont ? (n ? M.xAt(n - 1) : M.a) : n;
+                g.strokeStyle = '#333'; g.lineWidth = 1.5; g.lineJoin = 'round';
+                g.beginPath(); u = P(0, 0); g.moveTo(u[0], u[1]);
+                for (j = 0; j < ch.x.length && ch.x[j] <= xe; j++) { u = P(ch.re[j], ch.im[j]); g.lineTo(u[0], u[1]); }
+                u = P(S[0], S[1]); g.lineTo(u[0], u[1]);
+                g.stroke();
+            }
+            if (n) {                                             // the sum so far
+                var e = P(S[0], S[1]);
+                g.strokeStyle = RED; g.fillStyle = RED; g.lineWidth = 3;
+                g.beginPath(); g.moveTo(o[0], o[1]); g.lineTo(e[0], e[1]); g.stroke();
+                if (len * sc > 6) arrowHead(g, o[0], o[1], e[0], e[1], 12);
+            }
+            g.fillStyle = '#000'; g.beginPath(); g.arc(o[0], o[1], 2.5, 0, 2 * Math.PI); g.fill();
+            g.restore();
+
+            // |sum| against phasors added, on a scale that fits the whole run, with the all-aligned line dashed
+            var tr = traceOf(M), na = M.na, rmax = Math.max.apply(null, tr.r.concat([len]));
+            var ymax = Math.max(1e-300, 1.25 * rmax), L = 58, Rt = 10, T0 = top + 30, B = ht - 20;
+            var TX = function (k) { return L + (na ? k / na : 0) * (wd - L - Rt); }, TY = function (r) { return B - r / ymax * (B - T0); };
+            g.strokeStyle = '#ccc'; g.lineWidth = 1;
+            g.beginPath(); g.moveTo(0, top + 0.5); g.lineTo(wd, top + 0.5); g.stroke();
+            g.fillStyle = '#000'; g.textAlign = 'left'; g.textBaseline = 'top';
+            g.fillText('|sum| as the phasors are added', 4, top + 4);
+            g.strokeStyle = '#000';
+            g.beginPath(); g.moveTo(L, T0); g.lineTo(L, B); g.lineTo(wd - Rt, B); g.stroke();
+            g.fillStyle = '#555'; g.textAlign = 'right'; g.textBaseline = 'middle';
+            var yex = Math.floor(Math.log10(ymax));
+            g.fillText('0', L - 5, B);
+            g.fillText(ymax >= 0.01 ? String(+ymax.toPrecision(2)) : (ymax / Math.pow(10, yex)).toFixed(1) + '×10' + sup(String(yex)), L - 5, T0);
+            g.textAlign = 'center'; g.textBaseline = 'top';
+            g.fillText('phasors added', (L + wd - Rt) / 2, B + 2);
+            g.save();
+            g.beginPath(); g.rect(L, T0 - 3, wd - Rt - L, B - T0 + 3); g.clip();
+            g.strokeStyle = '#999'; g.setLineDash([5, 4]);
+            g.beginPath(); g.moveTo(TX(0), TY(0)); g.lineTo(TX(na), TY(na * unit)); g.stroke();
+            g.setLineDash([]);
+            g.strokeStyle = '#000'; g.lineWidth = 1.5; g.lineJoin = 'round';
+            g.beginPath();
+            for (j = 0; j < tr.n.length && tr.n[j] <= n; j++) g.lineTo(TX(tr.n[j]), TY(tr.r[j]));
+            g.lineTo(TX(n), TY(len));
+            g.stroke();
+            g.fillStyle = RED; g.beginPath(); g.arc(TX(n), TY(len), 3.5, 0, 2 * Math.PI); g.fill();
+            g.restore();
+        }
+
+        function status() {                                      // revolutions between the red path and the blue one before it
+            var n = paths.length;
+            if (n < 2) { st.innerHTML = ''; return; }
+            var dr = (lenOf(paths[n - 1]) - lenOf(paths[n - 2])) / LAM;
+            st.innerHTML = '<b style="color:' + RED + '">' + num(Math.abs(dr), 2) + '</b> revolutions ' + (dr >= 0 ? 'more' : 'less')
+                + ' than <span style="color:' + BLUE + '">previous path</span>';
+        }
+
+        function resetSum() { sum = null; stepIn.value = 0; }
+        function startSum() {                                    // first touch of the slider: clear the clicked paths
+            if (sum) return;
+            paths = []; hover = null; allBox.checked = false;
+            sum = { n: 0, max: 0, len: model().na };
+            status();
+        }
+
+        function xOf(e) { var r = c.getBoundingClientRect(); return xAt(e.clientX - r.left); }
+        function onMirror(e) { var y = e.clientY - c.getBoundingClientRect().top; return y >= y0 - 10 && y <= y0 + MIR + 8; }
+        // A sideways drag anywhere in the view blacks out that stretch of mirror; it never touches the paths or the sum,
+        // so a grating can be built one strip after another. A click without a drag adds a path, unless it lands on a
+        // black segment on the mirror, which it removes.
+        // Below the phasor row, a drag measures instead, and a click there clears the measurement.
+        c.addEventListener('pointerdown', function (e) {
+            if (e.button) return;
+            var x = xOf(e);
+            drag = { a: x, b: x, px: e.clientX, moved: false, ruler: inRulerZone(e) };
+            if (drag.ruler) drag.y = e.clientY - c.getBoundingClientRect().top;
+            c.setPointerCapture(e.pointerId);
+        });
+        c.addEventListener('pointermove', function (e) {
+            if (!drag) return;
+            if (Math.abs(e.clientX - drag.px) >= 4) drag.moved = true;
+            drag.b = xOf(e);
+            if (drag.moved && drag.ruler) ruler = { a: snapX(drag.a), b: snapX(drag.b), y: drag.y };
+            if (drag.moved) { hover = null; draw(); }
+        });
+        c.addEventListener('pointerup', function (e) {
+            if (!drag) return;
+            var d = drag, i;
+            drag = null;
+            if (d.ruler) { if (!d.moved) ruler = null; eatClick = true; }
+            else if (d.moved) { addBlock(d.a, d.b); eatClick = true; }
+            else if (onMirror(e) && (i = blockAt(e.clientX - c.getBoundingClientRect().left)) >= 0) {
+                blocks.splice(i, 1); eatClick = true;
+            }
+            draw();
+        });
+        c.addEventListener('pointercancel', function () { drag = null; draw(); });
+        c.addEventListener('click', function (e) {
+            if (eatClick) { eatClick = false; return; }          // the click that ends a drag, or removes a segment
+            resetSum(); paths.push(xOf(e)); hover = null; status(); draw();
+        });
+        c.addEventListener('mousemove', function (e) {
+            if (drag && drag.moved) return;
+            var m = onMirror(e) || inRulerZone(e);
+            c.style.cursor = m ? 'ew-resize' : 'crosshair';
+            hover = m ? null : xOf(e);
+            draw();
+        });
+        c.addEventListener('mouseleave', function () { hover = null; draw(); });
+        zs.addEventListener('input', function () {               // zooming out of the full view anchors on the red path
+            if (z === 0) anchor = paths.length ? paths[paths.length - 1] : 0;
+            resetSum(); setZoom(+zs.value); draw();
+        });
+        allBox.addEventListener('change', function () { resetSum(); draw(); });
+        nIn.addEventListener('change', function () {             // the deepest window depends on N, so re-zoom too
+            N = Math.round(Math.min(1e7, Math.max(2, +nIn.value || 80)));
+            nIn.value = N;
+            resetSum(); setZoom(z); draw();
+        });
+        stepIn.addEventListener('pointerdown', function () { startSum(); draw(); });
+        stepIn.addEventListener('input', function () {
+            startSum();
+            sum.n = +stepIn.value; sum.max = Math.max(sum.max, sum.n);
+            draw();
+        });
+        $('mr-clear').addEventListener('click', function () { paths = []; blocks = []; ruler = null; resetSum(); status(); draw(); });
+        window.addEventListener('resize', draw);
+
+        norm(0, 0);                                              // fixes PH0 before any phasor is drawn
+        stepIn.max = N; setZoom(0); resetSum(); draw(); status();
+    })();
+    </script>
 
     <!-- Least action, part 1: a ball that leaves the ground at t = 0 and lands at t = T. The trial paths are the
          parabolas z(t) = 4h t(T - t)/T^2 peaking at height h. Along any path dE/dt = zdot (zddot + g), and each of
